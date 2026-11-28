@@ -1,0 +1,146 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "data_mode": {
+      "type": "string",
+      "enum": [
+        "demo",
+        "production"
+      ]
+    },
+    "record_type": {
+      "type": "string",
+      "const": "publication_ledger"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "pattern": "^evt-\\d{6,}$"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "forecast_id": {
+            "type": "string",
+            "pattern": "^cydam-\\d{4}-\\d{2}-\\d{2}-r\\d{2,3}$"
+          },
+          "recorded_at_utc": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "published",
+              "verified",
+              "verification_failed",
+              "notice"
+            ]
+          },
+          "public_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "values_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "verified_public_at_utc": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "github_pages_deployment",
+                    "github_actions_run",
+                    "http_fetch_check",
+                    "web_archive_snapshot",
+                    "git_commit",
+                    "self_reported",
+                    "file_timestamp"
+                  ]
+                },
+                "url": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "observed_at_utc": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+                },
+                "details": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "observed_at_utc"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event_id",
+          "sequence",
+          "forecast_id",
+          "recorded_at_utc",
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_mode",
+    "record_type",
+    "events"
+  ],
+  "additionalProperties": false,
+  "$id": "cy-dam/v1/publication-ledger.schema.json",
+  "title": "CY-DAM data contract v1 — publication-ledger"
+}

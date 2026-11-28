@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import TimelineList from '@/components/timeline/TimelineList.astro';
+import { sortTimeline } from '@/lib/timeline';
+
+const entries = sortTimeline(await getCollection('timeline'));
+---
+
+<BaseLayout title="Timeline" description="Milestones in the development of the initiative and its energy analytics platform.">
+  <PageHeader eyebrow="Timeline" title="Our journey" lead="Milestones of the initiative, its website, forecasting platform, research and projects. Planned milestones are clearly marked." />
+  <div class="container-page max-w-4xl py-12">
+    <TimelineList entries={entries} filterable />
+  </div>
+</BaseLayout>

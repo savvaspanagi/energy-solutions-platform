@@ -1,0 +1,91 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Section from '@/components/ui/Section.astro';
+import FounderCard from '@/components/about/FounderCard.astro';
+import Callout from '@/components/ui/Callout.astro';
+import { site } from '@/config/site';
+
+const founders = await Promise.all(
+  (await getCollection('founders'))
+    .sort((a, b) => a.data.order - b.data.order)
+    .map(async (f) => ({ f, Content: (await render(f)).Content, hasBody: !!f.body?.trim() })),
+);
+const values = [
+  { title: 'Scientific rigour', text: 'Methods grounded in engineering principles, peer-reviewed literature and careful validation.' },
+  { title: 'Transparency', text: 'Methods, assumptions, limitations and evaluation results are documented and published.' },
+  { title: 'Reproducibility', text: 'Versioned models, immutable published forecasts and evaluation that others can repeat.' },
+  { title: 'Independence', text: 'An independent initiative — not affiliated with system operators, regulators or market participants.' },
+  { title: 'Honesty about uncertainty', text: 'Forecasts are uncertain. We report errors, failures and limitations as openly as successes.' },
+  { title: 'Collaboration', text: 'Open to working with researchers, engineers and organisations that share these principles.' },
+];
+---
+
+<BaseLayout title="About Us" description={`About ${site.name}: our story, mission, vision, values and founding team.`}>
+  <PageHeader eyebrow="About us" title={`About ${site.name}`} lead={site.tagline} />
+
+  <Section eyebrow="Our story" title="An independent initiative">
+    <div class="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
+      <div class="space-y-4 leading-relaxed text-muted">
+        <p>
+          {site.name} is an independent energy engineering and analytics initiative founded by Savvas Panagi and Petros Ellinas. It aims to develop transparent, data-driven tools for power systems and electricity markets.
+        </p>
+        <p>
+          The first public application is a day-ahead electricity price forecasting and analytics platform for the Cyprus electricity market. It is built around open methods, verifiable publication and honest evaluation.
+        </p>
+        <p>The initiative is expected to evolve into a company in the future. Its final name, logo and corporate identity have not yet been decided.</p>
+      </div>
+      <Callout tone="neutral" title="Working name">
+        “{site.name}” is a temporary working name used during the initial development phase. The initiative is not yet a registered company.
+      </Callout>
+    </div>
+  </Section>
+
+  <Section muted>
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="card">
+        <p class="eyebrow">Mission</p>
+        <p class="mt-3 leading-relaxed text-fg">
+          To make energy systems and electricity markets more transparent and better understood through rigorous engineering, careful use of public data and reproducible analytics.
+        </p>
+      </div>
+      <div class="card">
+        <p class="eyebrow">Vision</p>
+        <p class="mt-3 leading-relaxed text-fg">
+          An energy transition guided by trustworthy data, open methods and sound engineering — where forecasts and analyses are published with the evidence needed to evaluate them.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section eyebrow="Our values" title="What guides our work">
+    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        values.map((v) => (
+          <li class="card">
+            <h3 class="h3">{v.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section muted eyebrow="Founding team" title="Founders">
+    <div class="grid gap-6 xl:grid-cols-2">
+      {
+        founders.map(({ f, Content, hasBody }) =>
+          hasBody ? (
+            <FounderCard entry={f}>
+              <Content />
+            </FounderCard>
+          ) : (
+            <FounderCard entry={f} />
+          ),
+        )
+      }
+    </div>
+    <p class="mt-6 text-xs text-muted">Profiles marked with ✎ are awaiting information from the founders.</p>
+  </Section>
+</BaseLayout>

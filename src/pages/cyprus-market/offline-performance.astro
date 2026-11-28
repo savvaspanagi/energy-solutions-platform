@@ -1,0 +1,8 @@
+---
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import OfflineDashboard from '@/components/market/OfflineDashboard';
+---
+
+<MarketLayout title="Offline Model Performance" lead="Historical walk-forward backtesting results exported by the forecasting engine. Strictly separate from live operational performance.">
+  <OfflineDashboard client:load />
+</MarketLayout>

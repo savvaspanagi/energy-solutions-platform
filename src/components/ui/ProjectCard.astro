@@ -1,0 +1,23 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StatusBadge from './StatusBadge.astro';
+import { href } from '@/lib/paths';
+
+interface Props {
+  entry: CollectionEntry<'projects'>;
+}
+const d = Astro.props.entry.data;
+---
+
+<article class="card flex h-full flex-col">
+  <div class="flex flex-wrap items-center gap-2">
+    <StatusBadge status={d.status === 'active' ? 'in-progress' : d.status} />
+    {d.tags.map((t) => <span class="badge border-line text-muted">{t}</span>)}
+  </div>
+  <h3 class="h3 mt-4">{d.title}</h3>
+  <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{d.summary}</p>
+  <div class="mt-5 flex flex-wrap gap-4 text-sm">
+    {d.link && <a class="link" href={href(d.link)}>{d.linkLabel ?? 'Learn more'} →</a>}
+    {d.repository && <a class="link" href={d.repository} rel="noopener" target="_blank">Source code</a>}
+  </div>
+</article>

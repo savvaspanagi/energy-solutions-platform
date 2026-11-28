@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+
+/* Class-based dark mode (html.dark), toggled by ThemeToggle and initialised before paint. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens. Brand colours and fonts come from src/config/site.ts and are injected as
+ * --brand-* / --font-brand-* variables by BaseLayout. Surface/text tokens are defined here.
+ */
+@theme inline {
+  --color-brand: var(--brand-primary);
+  --color-brand-strong: var(--brand-primary-strong);
+  --color-accent: var(--brand-accent);
+  --color-energy: var(--brand-energy);
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-brand-sans);
+  --font-mono: var(--font-brand-mono);
+}
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f5f7fb;
+  --fg: #0f172a;
+  --muted: #526077;
+  --line: #e3e8ef;
+  --brand-primary-strong: color-mix(in oklab, var(--brand-primary) 80%, black);
+
+  /* Chart role tokens (validated reference palette; see docs/branding.md). */
+  --chart-actual: #191919;
+  --chart-live: #257de0;
+  --chart-offline: #f47230;
+  --chart-interval: rgba(37, 125, 224, 0.16);
+  --chart-missing: #9ca3af;
+  --chart-grid: #e8ecf2;
+  --chart-axis: #666666;
+  --chart-text: #191919;
+  --chart-surface: #ffffff;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --series-5: #ee7fac;
+  --series-6: #008a17;
+  --series-7: #6a4ce2;
+  --series-8: #ec4647;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #101a2c;
+  --surface-2: #0e1727;
+  --fg: #e6ebf3;
+  --muted: #9aa7bb;
+  --line: #1f2c42;
+  --brand-primary: var(--brand-primary-dark);
+  --brand-accent: var(--brand-accent-dark);
+  --brand-primary-strong: color-mix(in oklab, var(--brand-primary) 85%, white);
+
+  --chart-actual: #efefef;
+  --chart-live: #338ced;
+  --chart-offline: #e76624;
+  --chart-interval: rgba(51, 140, 237, 0.22);
+  --chart-missing: #6b7280;
+  --chart-grid: #1f2c42;
+  --chart-axis: #9c9c9c;
+  --chart-text: #efefef;
+  --chart-surface: #101a2c;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #0aac23;
+  --series-7: #9887ef;
+  --series-8: #eb6263;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-brand-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--bg);
+    min-height: 100vh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--brand-primary) 25%, transparent);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+  }
+  .card {
+    @apply min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)];
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand;
+  }
+  .h1 {
+    @apply text-3xl font-semibold tracking-tight text-fg sm:text-4xl lg:text-5xl;
+  }
+  .h2 {
+    @apply text-2xl font-semibold tracking-tight text-fg sm:text-3xl;
+  }
+  .h3 {
+    @apply text-lg font-semibold text-fg;
+  }
+  .lead {
+    @apply text-lg leading-relaxed text-muted;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors bg-brand text-white hover:bg-brand-strong dark:text-[#0b1220];
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors border border-line bg-surface text-fg hover:border-brand hover:text-brand;
+  }
+  .link {
+    @apply font-medium text-brand underline-offset-4 hover:underline;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium;
+  }
+  .input {
+    @apply rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium text-muted;
+  }
+  .table-wrap {
+    @apply overflow-x-auto rounded-xl border border-line;
+  }
+  .data-table {
+    @apply w-full min-w-max border-collapse text-sm;
+  }
+  .data-table th {
+    @apply sticky top-0 border-b border-line bg-surface-2 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted;
+  }
+  .data-table td {
+    @apply border-b border-line px-3 py-2 tabular-nums;
+  }
+  .data-table tr:last-child td {
+    @apply border-b-0;
+  }
+  .stat-value {
+    @apply text-xl font-semibold tabular-nums tracking-tight text-fg sm:text-2xl;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--line) 60%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--line) 60%, transparent) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+}

@@ -1,0 +1,110 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Section from '@/components/ui/Section.astro';
+import ExpertiseCard from '@/components/expertise/ExpertiseCard.astro';
+import ProjectCard from '@/components/ui/ProjectCard.astro';
+import TimelineList from '@/components/timeline/TimelineList.astro';
+import LatestForecastPreview from '@/components/market/LatestForecastPreview';
+import { site } from '@/config/site';
+import { applications } from '@/config/applications';
+import { href } from '@/lib/paths';
+import { sortTimeline } from '@/lib/timeline';
+
+const expertise = (await getCollection('expertise')).sort((a, b) => a.data.order - b.data.order);
+const projects = (await getCollection('projects')).filter((p) => p.data.featured).sort((a, b) => a.data.order - b.data.order);
+const milestones = sortTimeline(await getCollection('timeline')).filter((e) => e.data.status !== 'planned').slice(0, 3);
+const cyprus = applications.find((a) => a.id === 'cyprus-market')!;
+---
+
+<BaseLayout>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-line">
+    <div class="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" aria-hidden="true"></div>
+    <div class="container-page relative grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+      <div>
+        <p class="eyebrow">Independent energy engineering &amp; analytics initiative</p>
+        <h1 class="mt-4 text-4xl font-semibold tracking-tight text-fg sm:text-5xl lg:text-6xl">{site.name}</h1>
+        <p class="mt-4 text-2xl font-medium tracking-tight text-brand sm:text-3xl">{site.tagline}</p>
+        <p class="lead mt-6 max-w-2xl">{site.description}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={href(cyprus.href)} class="btn-primary">Explore the Cyprus Market platform</a>
+          <a href={href('about/')} class="btn-secondary">About the initiative</a>
+        </div>
+      </div>
+      <div class="card">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-fg">Latest Cyprus day-ahead price forecast</h2>
+          <span class="text-xs text-muted">EUR/MWh</span>
+        </div>
+        <LatestForecastPreview client:visible />
+      </div>
+    </div>
+  </section>
+
+  <!-- Mission & vision -->
+  <Section eyebrow="Who we are" title="Mission and vision">
+    <div class="grid gap-6 md:grid-cols-2">
+      <div class="card">
+        <h3 class="h3">Our mission</h3>
+        <p class="mt-3 leading-relaxed text-muted">
+          To make energy systems and electricity markets more transparent and better understood through rigorous engineering, careful use of public data and reproducible analytics.
+        </p>
+      </div>
+      <div class="card">
+        <h3 class="h3">Our vision</h3>
+        <p class="mt-3 leading-relaxed text-muted">
+          An energy transition guided by trustworthy data, open methods and sound engineering — where forecasts and analyses are published with the evidence needed to evaluate them.
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <!-- Expertise -->
+  <Section muted eyebrow="Expertise & solutions" title="Areas of expertise" lead="Current activities are focused on electricity markets and forecasting. Other areas are potential future services and are labelled as such.">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {expertise.slice(0, 6).map((e) => <ExpertiseCard entry={e} />)}
+    </div>
+    <a href={href('expertise/')} class="link mt-8 inline-block">View all expertise areas →</a>
+  </Section>
+
+  <!-- Featured projects -->
+  <Section eyebrow="Projects" title="Featured projects">
+    <div class="grid gap-5 md:grid-cols-2">
+      {projects.map((p) => <ProjectCard entry={p} />)}
+    </div>
+  </Section>
+
+  <!-- Cyprus Market platform -->
+  <Section muted eyebrow="Cyprus Market platform" title={cyprus.title} lead={cyprus.summary}>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        cyprus.sections.map((s) => (
+          <a href={href(s.href)} class="card group block transition-colors hover:border-brand">
+            <h3 class="text-base font-semibold text-fg group-hover:text-brand">{s.label} →</h3>
+            <p class="mt-2 text-sm text-muted">{s.description}</p>
+          </a>
+        ))
+      }
+    </div>
+  </Section>
+
+  <!-- Timeline -->
+  <Section eyebrow="Timeline" title="Latest milestones">
+    <div class="max-w-3xl">
+      <TimelineList entries={milestones} />
+    </div>
+    <a href={href('timeline/')} class="link mt-6 inline-block">View the full timeline →</a>
+  </Section>
+
+  <!-- Contact -->
+  <Section>
+    <div class="card flex flex-col items-start justify-between gap-6 bg-gradient-to-br from-brand/10 to-accent/10 p-8 md:flex-row md:items-center">
+      <div class="max-w-2xl">
+        <h2 class="h2">Let's collaborate</h2>
+        <p class="mt-3 text-muted">{site.contact.collaborationNote}</p>
+      </div>
+      <a href={href('contact/')} class="btn-primary shrink-0">Get in touch</a>
+    </div>
+  </Section>
+</BaseLayout>

@@ -1,0 +1,67 @@
+---
+/**
+ * Layout for all Cyprus Market pages: page header, consistent secondary navigation,
+ * and the standard independence / informational disclaimer.
+ */
+import BaseLayout from './BaseLayout.astro';
+import { applications } from '@/config/applications';
+import { disclaimers, market } from '@/config/market';
+import { href, isActive } from '@/lib/paths';
+
+interface Props {
+  title: string;
+  lead?: string;
+  description?: string;
+}
+const { title, lead, description } = Astro.props;
+const app = applications.find((a) => a.id === 'cyprus-market')!;
+const current = Astro.url.pathname;
+---
+
+<BaseLayout title={`${title} — ${app.shortTitle}`} description={description ?? lead}>
+  <section class="border-b border-line bg-surface-2">
+    <div class="container-page pt-8">
+      <nav aria-label="Breadcrumb" class="text-xs text-muted">
+        <ol class="flex flex-wrap items-center gap-1">
+          <li><a href={href('')} class="hover:text-brand">Home</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href={href(app.href)} class="hover:text-brand">{app.shortTitle}</a></li>
+          {current !== href(app.href) && (<><li aria-hidden="true">/</li><li class="text-fg" aria-current="page">{title}</li></>)}
+        </ol>
+      </nav>
+      <div class="flex flex-wrap items-end justify-between gap-4 pb-6 pt-4">
+        <div class="max-w-3xl">
+          <p class="eyebrow">{app.title}</p>
+          <h1 class="h1 mt-2 !text-3xl sm:!text-4xl">{title}</h1>
+          {lead && <p class="lead mt-3 !text-base sm:!text-lg">{lead}</p>}
+        </div>
+        <p class="text-xs text-muted">Prices in {market.priceUnit} · Times in Europe/Nicosia</p>
+      </div>
+      <nav aria-label="Cyprus Market sections" class="-mb-px overflow-x-auto">
+        <ul class="flex min-w-max gap-1">
+          <li>
+            <a href={href(app.href)} class:list={['inline-block border-b-2 px-3 py-2.5 text-sm font-medium', current === href(app.href) ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-fg']} aria-current={current === href(app.href) ? 'page' : undefined}>Overview</a>
+          </li>
+          {
+            app.sections.map((s) => {
+              const active = isActive(current, s.href);
+              return (
+                <li>
+                  <a href={href(s.href)} class:list={['inline-block border-b-2 px-3 py-2.5 text-sm font-medium', active ? 'border-brand text-brand' : 'border-transparent text-muted hover:text-fg']} aria-current={active ? 'page' : undefined}>
+                    {s.label}
+                  </a>
+                </li>
+              );
+            })
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+  <div class="container-page py-8 sm:py-10">
+    <slot />
+    <aside class="mt-12 rounded-xl border border-line bg-surface-2 p-4 text-xs leading-relaxed text-muted">
+      <p><strong class="text-fg">Disclaimer.</strong> {disclaimers.independence} {disclaimers.informational}</p>
+    </aside>
+  </div>
+</BaseLayout>

@@ -1,0 +1,8 @@
+---
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import ArchiveBrowser from '@/components/market/ArchiveBrowser';
+---
+
+<MarketLayout title="Forecast Archive" lead="Every published forecast with its permanent identifier, original values, actual prices, evaluation results and publication verification status.">
+  <ArchiveBrowser client:load />
+</MarketLayout>

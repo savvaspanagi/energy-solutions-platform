@@ -1,0 +1,91 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import StatusBadge from '@/components/ui/StatusBadge.astro';
+import { formatTimelineDate, timelineCategories } from '@/lib/timeline';
+import { href } from '@/lib/paths';
+
+interface Props {
+  entries: CollectionEntry<'timeline'>[];
+  filterable?: boolean;
+}
+const { entries, filterable = false } = Astro.props;
+const used = [...new Set(entries.map((e) => e.data.category))];
+const rendered = await Promise.all(entries.map(async (e) => ({ e, Content: (await render(e)).Content })));
+---
+
+<div data-timeline>
+  {
+    filterable && (
+      <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter milestones by category">
+        <button type="button" class="badge border-brand bg-brand/10 px-3 py-1 text-brand" data-filter="all" aria-pressed="true">
+          All
+        </button>
+        {used.map((c) => (
+          <button type="button" class="badge border-line px-3 py-1 text-muted hover:text-fg" data-filter={c} aria-pressed="false">
+            {timelineCategories[c]}
+          </button>
+        ))}
+      </div>
+    )
+  }
+  <ol class="relative ml-3 border-l border-line">
+    {
+      rendered.map(({ e, Content }) => (
+        <li class="relative mb-10 pl-8 last:mb-0" data-category={e.data.category}>
+          <span
+            class:list={[
+              'absolute -left-[7px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-bg',
+              e.data.status === 'planned' ? 'bg-line' : e.data.status === 'in-progress' ? 'bg-accent' : 'bg-brand',
+            ]}
+            aria-hidden="true"
+          />
+          <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+            <time datetime={e.data.date?.toISOString().slice(0, 10)} class="font-semibold text-fg">
+              {formatTimelineDate(e)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{timelineCategories[e.data.category]}</span>
+            <StatusBadge status={e.data.status} />
+          </div>
+          <h3 class="mt-1.5 text-base font-semibold text-fg">{e.data.title}</h3>
+          <div class="prose prose-sm mt-1 max-w-none text-muted dark:prose-invert">
+            <Content />
+          </div>
+          {e.data.image && <img src={href(e.data.image)} alt={e.data.imageAlt ?? ''} class="mt-3 max-h-56 rounded-xl border border-line" loading="lazy" />}
+          {e.data.link && (
+            <a href={e.data.link} class="link mt-2 inline-block text-sm" rel="noopener" target="_blank">
+              {e.data.linkLabel ?? 'More information'} →
+            </a>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+{
+  filterable && (
+    <script>
+      document.querySelectorAll<HTMLElement>('[data-timeline]').forEach((root) => {
+        const buttons = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
+        buttons.forEach((b) =>
+          b.addEventListener('click', () => {
+            const f = b.dataset.filter;
+            buttons.forEach((x) => {
+              const on = x === b;
+              x.setAttribute('aria-pressed', String(on));
+              x.classList.toggle('border-brand', on);
+              x.classList.toggle('bg-brand/10', on);
+              x.classList.toggle('text-brand', on);
+              x.classList.toggle('border-line', !on);
+              x.classList.toggle('text-muted', !on);
+            });
+            root.querySelectorAll<HTMLElement>('[data-category]').forEach((li) => {
+              li.hidden = f !== 'all' && li.dataset.category !== f;
+            });
+          }),
+        );
+      });
+    </script>
+  )
+}

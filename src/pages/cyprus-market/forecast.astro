@@ -1,0 +1,9 @@
+---
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import ForecastDashboard from '@/components/market/ForecastDashboard';
+---
+
+<MarketLayout title="Day-Ahead Price Forecast" lead="The latest publicly available 30-minute day-ahead electricity price forecast for Cyprus, with historical dates and forecast revisions.">
+  <ForecastDashboard client:load />
+  <noscript><p class="mt-4 text-sm">The interactive dashboard requires JavaScript. Raw data is available from the <a class="link" href="../archive/">forecast archive</a>.</p></noscript>
+</MarketLayout>

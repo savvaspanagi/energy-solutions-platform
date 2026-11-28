@@ -1,0 +1,70 @@
+name: Deploy to GitHub Pages
+
+# Builds and deploys the static site on every push to main (and on manual dispatch).
+# Repository settings → Pages → Source must be set to "GitHub Actions".
+#
+# URL/base path: taken from src/config/deployment.ts unless overridden by repository
+# variables SITE_URL / BASE_PATH (Settings → Secrets and variables → Actions → Variables).
+# Data mode: repository variable DATA_MODE ("demo" | "production"), default "demo".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Future: the forecasting repository can trigger a rebuild after publishing artifacts
+  # (see docs/deployment.md → "Cross-repository updates").
+  repository_dispatch:
+    types: [forecast-artifacts-updated]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Tests
+        run: npm test
+
+      - name: Append-only check against previous main
+        if: github.event_name == 'push'
+        run: npm run data:append-only -- --base ${{ github.event.before }}
+
+      - name: Build site (validates data and checks links)
+        run: npm run build
+        env:
+          DATA_MODE: ${{ vars.DATA_MODE || 'demo' }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASE_PATH: ${{ vars.BASE_PATH }}
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

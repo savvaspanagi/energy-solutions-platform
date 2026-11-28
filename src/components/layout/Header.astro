@@ -1,0 +1,122 @@
+---
+import Logo from '@/components/brand/Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { mainNav } from '@/config/navigation';
+import { href, isActive } from '@/lib/paths';
+import { t } from '@/i18n/ui';
+
+const current = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur supports-[backdrop-filter]:bg-[color-mix(in_oklab,var(--bg)_75%,transparent)]">
+  <div class="container-page flex h-16 items-center justify-between gap-4">
+    <a href={href('')} class="shrink-0 rounded-lg" aria-label="Home">
+      <span class="hidden sm:inline"><Logo /></span>
+      <span class="sm:hidden"><Logo compact /></span>
+    </a>
+
+    <nav aria-label="Main" class="hidden lg:block">
+      <ul class="flex items-center gap-1">
+        {
+          mainNav.map((item) => {
+            const active = isActive(current, item.href);
+            return (
+              <li class="group relative">
+                <a
+                  href={href(item.href)}
+                  aria-current={active && item.href !== '' ? 'page' : current === href('') && item.href === '' ? 'page' : undefined}
+                  class:list={[
+                    'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                    active ? 'text-brand' : 'text-muted hover:text-fg',
+                  ]}
+                >
+                  {item.label}
+                  {item.children && (
+                    <svg class="h-3.5 w-3.5 opacity-60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                      <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" />
+                    </svg>
+                  )}
+                </a>
+                {item.children && (
+                  <div class="invisible absolute left-1/2 top-full z-50 w-[30rem] -translate-x-1/2 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                    <ul class="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-2 shadow-xl">
+                      {item.children.map((c) => (
+                        <li>
+                          <a href={href(c.href)} class="block rounded-xl p-3 hover:bg-surface-2">
+                            <span class:list={['block text-sm font-semibold', isActive(current, c.href) ? 'text-brand' : 'text-fg']}>{c.label}</span>
+                            {c.description && <span class="mt-0.5 block text-xs leading-snug text-muted">{c.description}</span>}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <ThemeToggle />
+      <button
+        type="button"
+        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-fg lg:hidden"
+        aria-controls="mobile-nav"
+        aria-expanded="false"
+        data-mobile-toggle
+      >
+        <span class="sr-only">{t('nav.menu')}</span>
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" aria-label="Main mobile" class="hidden border-t border-line bg-bg lg:hidden" data-mobile-nav>
+    <ul class="container-page max-h-[calc(100vh-4rem)] space-y-1 overflow-y-auto py-4">
+      {
+        mainNav.map((item) => (
+          <li>
+            <a
+              href={href(item.href)}
+              class:list={['block rounded-lg px-3 py-2 text-base font-medium', isActive(current, item.href) ? 'bg-surface-2 text-brand' : 'text-fg']}
+            >
+              {item.label}
+            </a>
+            {item.children && (
+              <ul class="ml-3 mt-1 space-y-0.5 border-l border-line pl-3">
+                {item.children.map((c) => (
+                  <li>
+                    <a href={href(c.href)} class:list={['block rounded-lg px-3 py-1.5 text-sm', isActive(current, c.href) ? 'text-brand' : 'text-muted']}>
+                      {c.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+  const nav = document.querySelector<HTMLElement>('[data-mobile-nav]');
+  btn?.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', String(!open));
+    nav?.classList.toggle('hidden', open);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') {
+      btn.setAttribute('aria-expanded', 'false');
+      nav?.classList.add('hidden');
+      btn.focus();
+    }
+  });
+</script>
