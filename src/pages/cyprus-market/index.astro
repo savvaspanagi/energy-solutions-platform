@@ -1,0 +1,39 @@
+---
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import LatestForecastPreview from '@/components/market/LatestForecastPreview';
+import Callout from '@/components/ui/Callout.astro';
+import { applications } from '@/config/applications';
+import { disclaimers, market } from '@/config/market';
+import { loadManifest } from '@/lib/market/build-data';
+import { href } from '@/lib/paths';
+
+const app = applications.find((a) => a.id === 'cyprus-market')!;
+const manifest = loadManifest();
+---
+
+<MarketLayout title="Cyprus Electricity Market" lead={app.summary}>
+  {manifest?.data_mode === 'demo' && (
+    <Callout tone="demo" title="Development phase — demonstration data" class="mb-8">
+      {disclaimers.demo} Genuine forecasts will be connected once the forecasting engine is operational and publication verification is in place.
+    </Callout>
+  )}
+  <div class="grid gap-6 lg:grid-cols-[1fr_1.1fr]">
+    <div class="grid content-start gap-4 sm:grid-cols-2">
+      {app.sections.map((s) => (
+        <a href={href(s.href)} class="card group block transition-colors hover:border-brand">
+          <h2 class="text-base font-semibold text-fg group-hover:text-brand">{s.label} →</h2>
+          <p class="mt-2 text-sm text-muted">{s.description}</p>
+        </a>
+      ))}
+    </div>
+    <section class="card">
+      <h2 class="mb-4 text-sm font-semibold text-fg">Latest day-ahead price forecast</h2>
+      <LatestForecastPreview client:load />
+    </section>
+  </div>
+  <section class="mt-10 grid gap-6 md:grid-cols-3">
+    <div class="card"><h2 class="h3">30-minute resolution</h2><p class="mt-2 text-sm text-muted">Forecasts cover every {market.intervalMinutes}-minute market time unit of the delivery day — normally 48 intervals, 46 or 50 on daylight-saving transition days.</p></div>
+    <div class="card"><h2 class="h3">Verified publication</h2><p class="mt-2 text-sm text-muted">Live performance only counts forecasts with independent evidence that they were public before official results.</p></div>
+    <div class="card"><h2 class="h3">Immutable archive</h2><p class="mt-2 text-sm text-muted">Published forecasts are never overwritten. New forecasts become new revisions with permanent identifiers.</p></div>
+  </section>
+</MarketLayout>

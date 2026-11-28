@@ -1,0 +1,50 @@
+{
+  "name": "energy-solutions-platform",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Website and Cyprus electricity market analytics platform (temporary brand: SAPEL Energy Solutions).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "npm run data:prepare && astro dev",
+    "data:demo": "tsx scripts/generate-demo-data.ts",
+    "data:prepare": "tsx scripts/prepare-data.ts",
+    "data:validate": "tsx scripts/prepare-data.ts --validate-only",
+    "data:append-only": "tsx scripts/check-append-only.ts",
+    "build": "npm run data:prepare && astro build",
+    "postbuild": "tsx scripts/check-links.mjs",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "schemas:export": "tsx scripts/export-schemas.ts"
+  },
+  "dependencies": {
+    "@astrojs/preact": "^6.1.6",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "luxon": "^3.7.2",
+    "plotly.js-basic-dist-min": "^4.3.1",
+    "preact": "^11.2.0",
+    "tailwindcss": "^4.3.5",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/luxon": "^3.7.6",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "postcss-selector-parser": "^6.1.5"
+  }
+}

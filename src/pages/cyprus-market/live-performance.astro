@@ -1,0 +1,8 @@
+---
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import LiveDashboard from '@/components/market/LiveDashboard';
+---
+
+<MarketLayout title="Live Forecast Performance" lead="Genuine operational performance of forecasts that were verifiably published before the official day-ahead market results became available.">
+  <LiveDashboard client:load />
+</MarketLayout>

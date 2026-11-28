@@ -1,0 +1,8 @@
+---
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import OverviewDashboard from '@/components/market/OverviewDashboard';
+---
+
+<MarketLayout title="Market Overview" lead="Day-ahead market clearing prices, demand and renewable generation forecasts, traded quantities and other Cyprus electricity market indicators.">
+  <OverviewDashboard client:load />
+</MarketLayout>

@@ -1,0 +1,129 @@
+---
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import { disclaimers, market, officialSources } from '@/config/market';
+import { href } from '@/lib/paths';
+
+const toc = [
+  ['problem', 'Forecasting problem'],
+  ['market-context', 'Cyprus electricity market context'],
+  ['data-sources', 'Official data sources'],
+  ['inputs', 'Input data categories'],
+  ['resolution', 'Forecasting resolution and time handling'],
+  ['publication-procedure', 'Forecast publication procedure'],
+  ['offline-evaluation', 'Offline evaluation methodology'],
+  ['live-evaluation', 'Live evaluation methodology'],
+  ['publication-verification', 'Publication verification'],
+  ['model-versioning', 'Model versioning'],
+  ['metrics', 'Performance metric definitions'],
+  ['limitations', 'Data availability and limitations'],
+  ['disclaimer', 'Disclaimer'],
+];
+---
+
+<MarketLayout title="Methodology & Data Sources" lead="How forecasts are produced, published, verified and evaluated — and the limits of what they can tell you.">
+  <div class="grid gap-10 lg:grid-cols-[16rem_1fr]">
+    <nav aria-label="On this page" class="lg:sticky lg:top-24 lg:self-start">
+      <p class="text-xs font-semibold uppercase tracking-wide text-muted">On this page</p>
+      <ol class="mt-3 space-y-1.5 text-sm">{toc.map(([id, t]) => <li><a class="text-muted hover:text-brand" href={`#${id}`}>{t}</a></li>)}</ol>
+    </nav>
+    <article class="prose max-w-3xl dark:prose-invert prose-headings:scroll-mt-24 prose-a:text-brand">
+      <h2 id="problem">Forecasting problem</h2>
+      <p>
+        The objective is to forecast the Cyprus day-ahead market (DAM) clearing price, in {market.priceUnit}, for every {market.intervalMinutes}-minute market time unit of delivery day D. Forecasts are issued on D-1, before the day-ahead market gate closure. Each forecast covers the full delivery-day profile and uses only information that was demonstrably public at its data cutoff.
+      </p>
+
+      <h2 id="market-context">Cyprus electricity market context</h2>
+      <p>
+        Cyprus operates a competitive electricity market with a day-ahead market. Official market reports, including day-ahead results and load and renewable forecasts, are published by the Transmission System Operator Cyprus (TSOC). Cyprus is an isolated power system, and a large and growing share of solar generation can produce very low or zero prices around midday.
+      </p>
+      <p>
+        Market-rule details matter for forecasting and evaluation, including gate-closure times, publication schedules, price limits and the treatment of daylight-saving days. These are being verified against the official market rules as part of the forecasting research. Until then they are treated as documented assumptions. For example, the platform currently assumes DAM gate closure at D-1 {market.gateClosure.localTime} local time{market.gateClosure.verified ? '' : ' (to be verified)'}.
+      </p>
+
+      <h2 id="data-sources">Official data sources</h2>
+      <ul>
+        {officialSources.map((s) => <li><a href={s.url} rel="noopener" target="_blank">{s.name}</a> — {s.description}</li>)}
+      </ul>
+      <p>
+        Raw official datasets are linked rather than redistributed until redistribution permissions have been reviewed. Additional public sources (for example archived weather forecasts) will be documented with their licences and availability times before use.
+      </p>
+
+      <h2 id="inputs">Input data categories</h2>
+      <ul>
+        <li>Calendar information (weekday, holidays, season, daylight), which is known in advance.</li>
+        <li>Price history: only prices published before the forecast cutoff (often D-2 rather than D-1).</li>
+        <li>Official demand and renewable generation forecasts for the delivery day, using the vintage available at the cutoff.</li>
+        <li>Forward-market information, where it is demonstrably public before the cutoff.</li>
+        <li>Archived weather forecasts with genuine issue times, if adopted.</li>
+        <li>Lagged fuel, carbon and exchange-rate data, where relevant and published before the cutoff.</li>
+      </ul>
+      <p>Realised quantities for the delivery day (actual demand, cleared volumes, realised weather) are never used as operational inputs.</p>
+
+      <h2 id="resolution">Forecasting resolution and time handling</h2>
+      <p>
+        Delivery days are defined in local time (Europe/Nicosia). A normal day has 48 intervals; the spring daylight-saving transition day has 46 and the autumn transition day has 50. Every interval is identified by its UTC start and end instants, which are unambiguous on daylight-saving days. All timestamps are stored in UTC and presented in Cyprus local time. The official TSOC period-numbering convention on transition days is being verified.
+      </p>
+
+      <h2 id="publication-procedure">Forecast publication procedure</h2>
+      <ol>
+        <li>The forecasting engine produces a forecast and records its data cutoff and generation time.</li>
+        <li>The forecast is validated against the data contract: interval grid, units, timestamps and values hash.</li>
+        <li>It is published as an <strong>immutable</strong> file with a permanent identifier (<code>cydam-YYYY-MM-DD-rNN</code>). Later forecasts for the same day become new revisions; published values are never overwritten.</li>
+        <li>A “published” event, including the SHA-256 hash of the values, is appended to the append-only publication ledger.</li>
+        <li>Public availability is verified independently, and a “verified” event with evidence is appended.</li>
+      </ol>
+      <p>A forecast is never described as published until its public availability has been verified. A forecast for a past delivery day is never presented as current.</p>
+
+      <h2 id="offline-evaluation">Offline evaluation methodology</h2>
+      <p>
+        Offline (backtesting) results come from chronological walk-forward or rolling-origin evaluation. Models are trained only on data available before each forecast origin, and are evaluated on later delivery days. Each experiment documents its information cutoff, training and test periods, retraining scheme and data-availability assumptions. Models are ranked only within an experiment, on the common set of evaluated intervals, against a declared baseline. Offline results are never mixed with live performance.
+      </p>
+
+      <h2 id="live-evaluation">Live evaluation methodology</h2>
+      <p>
+        Live performance uses only forecasts that were actually published and verified as public before the official results. For each delivery day the <strong>first eligible operational forecast</strong> is selected; this policy was fixed in advance. Later revisions are never chosen retrospectively, and the selection never depends on accuracy. Missing, failed, unverified and late days are reported transparently and never silently removed. Performance is preserved across model versions.
+      </p>
+
+      <h2 id="publication-verification">Publication verification</h2>
+      <p>A forecast is eligible for verified live evaluation only if <strong>independent evidence</strong> shows it was publicly accessible before the reference time:</p>
+      <ul>
+        <li><strong>Accepted evidence:</strong> GitHub Pages deployment records, GitHub Actions workflow run records, independent HTTP retrieval checks of the public URL with a matching hash, and web-archive snapshots.</li>
+        <li><strong>Not sufficient on its own:</strong> self-reported generation timestamps, file creation times and git commit timestamps.</li>
+        <li><strong>Reference time:</strong> the official publication time of the day-ahead results, where the source documents one. Otherwise the DAM gate closure is used. This is a conservative lower bound, because results cannot be published before the auction closes.</li>
+        <li>The first time our collector <em>observed</em> the official results is recorded, but it is never treated as their publication time. Results may have been published earlier.</li>
+      </ul>
+      <p>If publication ordering cannot be established reliably, the forecast is marked unverified and excluded from verified live metrics.</p>
+
+      <h2 id="model-versioning">Model versioning</h2>
+      <p>
+        Each model has a stable identifier and semantic versions (<code>MAJOR.MINOR.PATCH</code>) recorded in the model registry with status (operational, experimental, retired, baseline). Every forecast records the exact model version, and where available the source commit and artifact checksum.
+      </p>
+
+      <h2 id="metrics">Performance metric definitions</h2>
+      <p>For forecasts <em>f<sub>i</sub></em> and actual prices <em>a<sub>i</sub></em> over <em>n</em> evaluated intervals (error <em>e<sub>i</sub> = f<sub>i</sub> − a<sub>i</sub></em>):</p>
+      <ul>
+        <li><strong>MAE</strong> = mean(|e<sub>i</sub>|), the primary metric (EUR/MWh).</li>
+        <li><strong>RMSE</strong> = √mean(e<sub>i</sub>²), which penalises large errors.</li>
+        <li><strong>Mean bias error</strong> = mean(e<sub>i</sub>). A positive value means forecasts are too high on average.</li>
+        <li><strong>R²</strong> = 1 − Σe<sub>i</sub>² / Σ(a<sub>i</sub> − ā)².</li>
+        <li><strong>Median absolute error</strong> = median(|e<sub>i</sub>|).</li>
+        <li><strong>Forecast skill</strong> = 1 − MAE<sub>model</sub> / MAE<sub>baseline</sub>, computed on identical intervals.</li>
+      </ul>
+      <p>MAPE is not used as a primary metric because Cyprus day-ahead prices can be zero or close to zero, which makes percentage errors undefined or unstable. Zero-price (≤ {market.regimes.zeroPriceMax} EUR/MWh) and high-price (≥ {market.regimes.highPriceMin} EUR/MWh) thresholds for regime analysis are pre-declared.</p>
+
+      <h2 id="limitations">Data availability and limitations</h2>
+      <ul>
+        <li>The commercial market history is short, which limits model complexity and the statistical certainty of evaluation results.</li>
+        <li>Historical vintages of some official forecasts may be unavailable. Where the time of publication cannot be established, data are excluded from strict backtests rather than assumed to have been available.</li>
+        <li>Official publication times of market results are not always documented, so the conservative gate-closure rule may exclude forecasts that were in fact published in time.</li>
+        <li>Market rules and data definitions can change, and structural breaks are documented when identified.</li>
+        <li>During the current development phase, the dashboards display <strong>clearly labelled demonstration data</strong>.</li>
+      </ul>
+      <p>Further technical details: <a href={href('cyprus-market/archive/')}>forecast archive</a> · <a href="https://github.com/savvaspanagi/energy-solutions-platform/tree/main/docs" rel="noopener" target="_blank">technical documentation</a>.</p>
+
+      <h2 id="disclaimer">Disclaimer</h2>
+      <p>{disclaimers.independence}</p>
+      <p>{disclaimers.informational}</p>
+    </article>
+  </div>
+</MarketLayout>

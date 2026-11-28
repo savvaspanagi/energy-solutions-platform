@@ -1,0 +1,20 @@
+---
+interface Props {
+  status: string;
+}
+const { status } = Astro.props;
+const map: Record<string, { label: string; cls: string }> = {
+  established: { label: 'Established', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' },
+  active: { label: 'In active development', cls: 'border-brand/40 bg-brand/10 text-brand' },
+  'in-progress': { label: 'In progress', cls: 'border-brand/40 bg-brand/10 text-brand' },
+  completed: { label: 'Completed', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' },
+  planned: { label: 'Planned', cls: 'border-line bg-surface-2 text-muted' },
+  'research-interest': { label: 'Research interest', cls: 'border-violet-500/40 bg-violet-500/10 text-violet-800 dark:text-violet-300' },
+  live: { label: 'Live', cls: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300' },
+  beta: { label: 'Beta', cls: 'border-brand/40 bg-brand/10 text-brand' },
+  demo: { label: 'Demo data', cls: 'border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-300' },
+};
+const s = map[status] ?? { label: status, cls: 'border-line bg-surface-2 text-muted' };
+---
+
+<span class:list={['badge', s.cls]}>{s.label}</span>

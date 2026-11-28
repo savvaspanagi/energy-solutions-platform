@@ -1,0 +1,50 @@
+name: CI
+
+# Runs on every branch and pull request: tests, type checks, data validation (publication gate),
+# append-only checks for published artifacts, build and internal link check. Never deploys.
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # needed for the append-only comparison against main
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests (validation, versioning, eligibility, metrics)
+        run: npm test
+
+      - name: Type check
+        run: npm run check
+
+      - name: Validate production data (if any)
+        run: npm run data:validate
+        env:
+          DATA_MODE: production
+
+      - name: Append-only check for published artifacts
+        run: npm run data:append-only -- --base origin/main
+
+      - name: Build (demo data) + link check
+        run: npm run build
+        env:
+          DATA_MODE: ${{ vars.DATA_MODE || 'demo' }}

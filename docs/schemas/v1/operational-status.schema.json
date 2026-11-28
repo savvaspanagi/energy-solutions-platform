@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "data_mode": {
+      "type": "string",
+      "enum": [
+        "demo",
+        "production"
+      ]
+    },
+    "record_type": {
+      "type": "string",
+      "const": "operational_status"
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+    },
+    "pipeline": {
+      "type": "object",
+      "properties": {
+        "state": {
+          "type": "string",
+          "enum": [
+            "not_active",
+            "demonstration",
+            "operational",
+            "degraded",
+            "failed"
+          ]
+        },
+        "last_successful_update_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_attempt_utc": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "message": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "last_successful_update_utc",
+        "last_attempt_utc",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    "live_tracking_start_date": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "selection_policy": {
+      "type": "string",
+      "const": "first_eligible_operational"
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_mode",
+    "record_type",
+    "generated_at_utc",
+    "pipeline",
+    "live_tracking_start_date",
+    "selection_policy"
+  ],
+  "additionalProperties": false,
+  "$id": "cy-dam/v1/operational-status.schema.json",
+  "title": "CY-DAM data contract v1 — operational-status"
+}

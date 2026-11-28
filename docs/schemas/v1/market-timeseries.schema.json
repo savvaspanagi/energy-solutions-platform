@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^1\\.\\d+\\.\\d+$"
+    },
+    "data_mode": {
+      "type": "string",
+      "enum": [
+        "demo",
+        "production"
+      ]
+    },
+    "record_type": {
+      "type": "string",
+      "const": "market_timeseries"
+    },
+    "indicators": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "label": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "price",
+              "demand",
+              "renewables",
+              "volume",
+              "forward",
+              "other"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "available",
+              "demo",
+              "planned"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uri"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "unit",
+          "category",
+          "status",
+          "source",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "delivery_start_utc": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d{1,6})?Z$"
+      }
+    },
+    "values": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "data_mode",
+    "record_type",
+    "indicators",
+    "delivery_start_utc",
+    "values"
+  ],
+  "additionalProperties": false,
+  "$id": "cy-dam/v1/market-timeseries.schema.json",
+  "title": "CY-DAM data contract v1 — market-timeseries"
+}

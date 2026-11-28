@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.astro/
+
+# prepared (generated) public datasets — produced by `npm run data:prepare`
+public/data/
+
+# demo data working directory (generated, never committed)
+.demo-data/
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+
+# logs & OS files
+npm-debug.log*
+*.log
+.DS_Store
+coverage/

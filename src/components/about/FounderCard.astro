@@ -1,0 +1,69 @@
+---
+/**
+ * Reusable founder profile. Missing fields listed in `pending` are rendered as visible
+ * placeholders so that nothing is invented.
+ */
+import type { CollectionEntry } from 'astro:content';
+import Placeholder from '@/components/ui/Placeholder.astro';
+import { href } from '@/lib/paths';
+
+interface Props {
+  entry: CollectionEntry<'founders'>;
+  bioHtml?: string;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const initials = d.name
+  .split(' ')
+  .map((p) => p[0])
+  .join('')
+  .slice(0, 2);
+const has = (k: string) => !d.pending.includes(k);
+const hasBody = Astro.slots.has('default');
+---
+
+<article class="card flex flex-col gap-5 sm:flex-row">
+  <div class="shrink-0">
+    {
+      d.photo ? (
+        <img src={href(d.photo)} alt={`Photograph of ${d.name}`} width="112" height="112" class="h-28 w-28 rounded-2xl object-cover" loading="lazy" />
+      ) : (
+        <div class="relative flex h-28 w-28 items-center justify-center rounded-2xl border border-dashed border-line bg-surface-2 text-3xl font-semibold text-brand" role="img" aria-label={`Photo placeholder for ${d.name}`}>
+          {initials}
+          <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-amber-500/15 px-1.5 text-[10px] font-medium text-amber-800 dark:text-amber-300">photo pending</span>
+        </div>
+      )
+    }
+  </div>
+  <div class="min-w-0 flex-1">
+    <h3 class="text-xl font-semibold text-fg">{d.name}</h3>
+    <p class="text-sm font-medium text-brand">{d.position ?? <Placeholder text="Position to be provided" />}</p>
+
+    <div class="mt-3 text-sm leading-relaxed text-muted">
+      {hasBody ? <slot /> : <Placeholder text="Biography to be provided" />}
+    </div>
+
+    <div class="mt-4">
+      <h4 class="text-xs font-semibold uppercase tracking-wide text-muted">Technical expertise</h4>
+      {
+        d.expertise.length ? (
+          <ul class="mt-2 flex flex-wrap gap-1.5">
+            {d.expertise.map((e) => (
+              <li class="badge border-line bg-surface-2 text-fg">{e}</li>
+            ))}
+          </ul>
+        ) : (
+          <p class="mt-2">
+            <Placeholder text="Expertise areas to be provided" />
+          </p>
+        )
+      }
+    </div>
+
+    <ul class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+      <li>{d.linkedin ? <a class="link" href={d.linkedin} rel="noopener" target="_blank">LinkedIn</a> : has('linkedin') ? null : <Placeholder text="LinkedIn" />}</li>
+      <li>{d.website ? <a class="link" href={d.website} rel="noopener" target="_blank">Personal website</a> : has('website') ? null : <Placeholder text="Website" />}</li>
+      <li>{d.email ? <a class="link" href={`mailto:${d.email}`}>{d.email}</a> : has('email') ? null : <Placeholder text="Contact email" />}</li>
+    </ul>
+  </div>
+</article>

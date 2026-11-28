@@ -1,0 +1,26 @@
+---
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  class?: string;
+  muted?: boolean;
+}
+const { id, eyebrow, title, lead, class: className = '', muted = false } = Astro.props;
+---
+
+<section id={id} class:list={['py-14 sm:py-20', muted && 'border-y border-line bg-surface-2', className]}>
+  <div class="container-page">
+    {
+      (eyebrow || title || lead) && (
+        <div class="mb-10 max-w-3xl">
+          {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+          {title && <h2 class="h2 mt-2">{title}</h2>}
+          {lead && <p class="lead mt-3">{lead}</p>}
+        </div>
+      )
+    }
+    <slot />
+  </div>
+</section>

@@ -1,0 +1,30 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Section from '@/components/ui/Section.astro';
+import ExpertiseCard from '@/components/expertise/ExpertiseCard.astro';
+import StatusBadge from '@/components/ui/StatusBadge.astro';
+
+const all = (await getCollection('expertise')).sort((a, b) => a.data.order - b.data.order);
+const current = all.filter((e) => e.data.status === 'established' || e.data.status === 'active');
+const future = all.filter((e) => e.data.status === 'research-interest' || e.data.status === 'planned');
+---
+
+<BaseLayout title="Expertise & Solutions" description="Current capabilities and potential future services in energy engineering, electricity markets and analytics.">
+  <PageHeader eyebrow="Expertise & solutions" title="Technical capabilities" lead="We clearly distinguish what we are actively developing today from potential future services.">
+    <div class="mt-6 flex flex-wrap gap-2 text-xs text-muted">
+      <StatusBadge status="established" /> demonstrated capability
+      <StatusBadge status="active" /> current public work
+      <StatusBadge status="planned" /> potential future service
+    </div>
+  </PageHeader>
+
+  <Section eyebrow="Current focus" title="Active capabilities">
+    <div class="grid gap-5 md:grid-cols-2">{current.map((e) => <ExpertiseCard entry={e} detailed />)}</div>
+  </Section>
+
+  <Section muted eyebrow="Looking ahead" title="Potential future services" lead="These areas are planned and not yet offered. Their scope will be confirmed by the founders.">
+    <div class="grid gap-5 md:grid-cols-2 lg:grid-cols-3">{future.map((e) => <ExpertiseCard entry={e} detailed />)}</div>
+  </Section>
+</BaseLayout>

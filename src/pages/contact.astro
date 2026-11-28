@@ -1,0 +1,39 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Placeholder from '@/components/ui/Placeholder.astro';
+import { site } from '@/config/site';
+
+const social = site.social.filter((s) => s.href);
+---
+
+<BaseLayout title="Contact" description={`Contact ${site.name} for collaboration, research and energy analytics.`}>
+  <PageHeader eyebrow="Contact" title="Get in touch" lead={site.contact.collaborationNote} />
+  <div class="container-page grid gap-6 py-12 md:grid-cols-2">
+    <div class="card">
+      <h2 class="h3">Email</h2>
+      <p class="mt-3 text-muted">
+        {site.contact.email ? <a class="link" href={`mailto:${site.contact.email}`}>{site.contact.email}</a> : <Placeholder text={site.contact.emailPlaceholder} />}
+      </p>
+      <h2 class="h3 mt-8">Location</h2>
+      <p class="mt-3 text-muted">{site.contact.location}</p>
+    </div>
+    <div class="card">
+      <h2 class="h3">Collaboration topics</h2>
+      <ul class="mt-3 list-disc space-y-1.5 pl-5 text-muted">
+        <li>Electricity market analytics and forecasting</li>
+        <li>Research collaboration and data sharing</li>
+        <li>Feedback on the Cyprus Market platform and its methodology</li>
+      </ul>
+      {social.length > 0 && (
+        <>
+          <h2 class="h3 mt-8">Online</h2>
+          <ul class="mt-3 space-y-1.5">{social.map((s) => <li><a class="link" href={s.href} rel="noopener" target="_blank">{s.label}</a></li>)}</ul>
+        </>
+      )}
+    </div>
+    <p class="text-xs text-muted md:col-span-2">
+      This website does not use a contact form, tracking cookies or analytics services. Please do not send confidential information.
+    </p>
+  </div>
+</BaseLayout>

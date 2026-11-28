@@ -1,0 +1,103 @@
+---
+/**
+ * Permanent page for every published forecast: /cyprus-market/archive/<forecast_id>/
+ * Metadata, provenance, publication evidence and eligibility are rendered statically.
+ */
+import MarketLayout from '@/layouts/MarketLayout.astro';
+import ForecastDetail from '@/components/market/ForecastDetail';
+import Callout from '@/components/ui/Callout.astro';
+import { loadForecastIndex, loadLedger, loadRegistry, loadForecastFile } from '@/lib/market/build-data';
+import { localDateTime, longDate, num } from '@/lib/format';
+import { href, dataUrl } from '@/lib/paths';
+import { disclaimers } from '@/config/market';
+
+export function getStaticPaths() {
+  const index = loadForecastIndex();
+  return index.forecasts.map((entry) => ({ params: { forecastId: entry.forecast_id }, props: { entry, mode: index.data_mode } }));
+}
+const { entry, mode } = Astro.props;
+const ledger = loadLedger();
+const events = (ledger?.events ?? []).filter((e) => e.forecast_id === entry.forecast_id);
+const model = loadRegistry()?.models.find((m) => m.model_id === entry.model_id);
+const file = loadForecastFile(entry.files.json);
+const [y, m] = entry.delivery_date.split('-');
+const actualsRel = entry.actuals_available ? `actuals/${y}/${m}/${entry.delivery_date}.json` : null;
+const siblings = loadForecastIndex().forecasts.filter((f) => f.delivery_date === entry.delivery_date && f.forecast_id !== entry.forecast_id);
+const labels: Record<string, string> = {
+  eligible: 'Eligible — verified public before the reference time',
+  not_operational: 'Excluded — experimental forecast',
+  not_published: 'Excluded — no publication record',
+  unverified: 'Excluded — public availability not independently verified',
+  verification_failed: 'Excluded — verification failed',
+  late: 'Excluded — verified public only after the reference time',
+  integrity_error: 'Excluded — values hash mismatch',
+  invalid_timestamps: 'Excluded — inconsistent timestamps',
+};
+const rows: [string, string][] = [
+  ['Forecast ID', entry.forecast_id],
+  ['Delivery date', `${longDate(entry.delivery_date)} (Europe/Nicosia)`],
+  ['Revision', `r${entry.revision} · ${entry.product_label}`],
+  ['Role', entry.role],
+  ['Model', `${model?.name ?? entry.model_id} · v${entry.model_version}`],
+  ['Data availability cutoff', localDateTime(entry.data_cutoff_utc)],
+  ['Generation timestamp (self-reported)', localDateTime(entry.generated_at_utc)],
+  ['Verified publication timestamp', entry.verified_public_at_utc ? localDateTime(entry.verified_public_at_utc) : 'Not verified'],
+  ['Intervals', String(entry.interval_count)],
+  ['Average / min / max (EUR/MWh)', `${num(entry.avg_price)} / ${num(entry.min_price)} / ${num(entry.max_price)}`],
+  ['Values SHA-256', entry.values_sha256],
+  ['Source commit', file?.provenance?.source_commit ?? 'Not available'],
+  ['Artifact SHA-256', file?.provenance?.artifact_sha256 ?? 'Not available'],
+  ['Feature vintage', file?.provenance?.feature_vintage ?? 'Not available'],
+];
+---
+
+<MarketLayout title={`Forecast ${entry.forecast_id}`} lead={`Archived day-ahead price forecast for ${longDate(entry.delivery_date)}.`}>
+  {mode === 'demo' && <Callout tone="demo" title="Demonstration data" class="mb-6">{disclaimers.demo}</Callout>}
+  <div class="mb-6 flex flex-wrap gap-2">
+    <a class="btn-secondary px-3 py-1.5 text-xs" href={dataUrl(entry.files.json)} download>Download JSON</a>
+    <a class="btn-secondary px-3 py-1.5 text-xs" href={dataUrl(entry.files.csv)} download>Download CSV</a>
+    <a class="btn-secondary px-3 py-1.5 text-xs" href={`${href('cyprus-market/forecast/')}?id=${entry.forecast_id}`}>Open in forecast dashboard</a>
+    <a class="btn-secondary px-3 py-1.5 text-xs" href={href('cyprus-market/archive/')}>← Back to archive</a>
+  </div>
+
+  <div class="grid gap-6 lg:grid-cols-[1.1fr_1fr]">
+    <section class="card">
+      <h2 class="h3">Metadata</h2>
+      <dl class="mt-4 grid gap-x-6 gap-y-2.5 text-sm sm:grid-cols-[auto_1fr]">
+        {rows.map(([k, v]) => (<><dt class="text-muted">{k}</dt><dd class="break-all text-fg">{v}</dd></>))}
+      </dl>
+    </section>
+    <section class="card space-y-4">
+      <div>
+        <h2 class="h3">Live evaluation status</h2>
+        <p class="mt-2 text-sm text-fg">{labels[entry.live_eligibility] ?? entry.live_eligibility}</p>
+        {entry.live_eligibility_reasons.length > 0 && <ul class="mt-1 list-disc pl-5 text-xs text-muted">{entry.live_eligibility_reasons.map((r) => <li>{r}</li>)}</ul>}
+        <p class="mt-2 text-sm text-muted">{entry.selected_for_live ? 'Selected as the operational forecast for this delivery day under the “first eligible operational forecast” policy.' : 'Not selected for live performance evaluation.'}</p>
+        {entry.mae !== null && <p class="mt-2 text-sm text-muted">Error vs actual prices: MAE {num(entry.mae)}, RMSE {num(entry.rmse)}, bias {num(entry.mbe)} EUR/MWh.</p>}
+      </div>
+      <div>
+        <h2 class="h3">Publication record</h2>
+        {events.length === 0 ? <p class="mt-2 text-sm text-muted">No ledger events.</p> : (
+          <ol class="mt-2 space-y-2 text-sm">
+            {events.map((e) => (
+              <li class="rounded-lg border border-line p-3">
+                <p class="font-medium text-fg">#{e.sequence} · {e.type} · <span class="text-muted">{localDateTime(e.recorded_at_utc)}</span></p>
+                {e.evidence && <ul class="mt-1 text-xs text-muted">{e.evidence.map((ev) => <li>{ev.kind} @ {localDateTime(ev.observed_at_utc)}{ev.details ? ` — ${ev.details}` : ''}{ev.url && <> · <a class="link" href={ev.url}>evidence</a></>}</li>)}</ul>}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      {siblings.length > 0 && (
+        <div>
+          <h2 class="h3">Other revisions for this delivery day</h2>
+          <ul class="mt-2 space-y-1 text-sm">{siblings.map((s) => <li><a class="link font-mono text-xs" href={href(s.url)}>{s.forecast_id}</a> <span class="text-xs text-muted">{s.product_label} · {s.model_id} v{s.model_version}</span></li>)}</ul>
+        </div>
+      )}
+    </section>
+  </div>
+
+  <div class="mt-6">
+    <ForecastDetail client:load file={entry.files.json} actualsFile={actualsRel} />
+  </div>
+</MarketLayout>

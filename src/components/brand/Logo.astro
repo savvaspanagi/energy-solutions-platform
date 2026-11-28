@@ -1,0 +1,44 @@
+---
+/**
+ * Replaceable brand logo. Renders either a text-based monogram + wordmark (default) or an
+ * image logo, depending on `site.logo.type` in src/config/site.ts.
+ */
+import { site } from '@/config/site';
+import { href } from '@/lib/paths';
+
+interface Props {
+  compact?: boolean;
+  class?: string;
+}
+const { compact = false, class: className = '' } = Astro.props;
+const words = site.name.split(' ');
+const first = words[0];
+const rest = words.slice(1).join(' ');
+---
+
+<span class:list={['inline-flex items-center gap-2.5', className]}>
+  {
+    site.logo.type === 'image' ? (
+      <img src={href(site.logo.src)} alt={site.logo.alt} class="h-8 w-auto" width="32" height="32" />
+    ) : (
+      <svg viewBox="0 0 32 32" class="h-8 w-8 shrink-0" aria-hidden="true">
+        <rect width="32" height="32" rx="8" fill="var(--brand-primary)" />
+        <path d="M7 20.5 L13 14 L17 18 L25 9" fill="none" stroke="var(--brand-accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="25" cy="9" r="2.2" fill="#fff" />
+        <text x="7" y="28" font-family="var(--font-brand-sans)" font-size="7" font-weight="700" fill="#fff" letter-spacing="0.5">{site.logo.mark}</text>
+      </svg>
+    )
+  }
+  <span class="leading-none">
+    {
+      compact ? (
+        <span class="text-base font-bold tracking-tight text-fg">{site.shortName}</span>
+      ) : (
+        <span class="text-base font-bold tracking-tight text-fg">
+          {first}
+          <span class="font-medium text-muted"> {rest}</span>
+        </span>
+      )
+    }
+  </span>
+</span>
