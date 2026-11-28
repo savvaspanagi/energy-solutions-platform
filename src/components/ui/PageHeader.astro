@@ -1,18 +1,42 @@
 ---
+/** Hero header for inner pages. Optional `visual` slot renders on the right on large screens. */
+import { href } from '@/lib/paths';
+
 interface Props {
   eyebrow?: string;
   title: string;
   lead?: string;
+  crumbs?: { label: string; href: string }[];
+  dark?: boolean;
 }
-const { eyebrow, title, lead } = Astro.props;
+const { eyebrow, title, lead, crumbs = [], dark = false } = Astro.props;
+const hasVisual = Astro.slots.has('visual');
 ---
 
-<section class="relative overflow-hidden border-b border-line bg-surface-2">
-  <div class="grid-bg pointer-events-none absolute inset-0 opacity-60 [mask-image:linear-gradient(to_bottom,black,transparent)]" aria-hidden="true"></div>
-  <div class="container-page relative py-12 sm:py-16">
-    {eyebrow && <p class="eyebrow">{eyebrow}</p>}
-    <h1 class="h1 mt-2 max-w-4xl">{title}</h1>
-    {lead && <p class="lead mt-4 max-w-3xl">{lead}</p>}
-    <slot />
+<section class:list={['relative overflow-hidden border-b border-line', dark ? 'band-dark border-transparent' : 'bg-surface-2']}>
+  <div class:list={['grid-bg pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent_85%)]', dark ? 'opacity-20' : 'opacity-70']} aria-hidden="true"></div>
+  <div class:list={['container-page relative grid gap-10 py-14 sm:py-20', hasVisual && 'lg:grid-cols-[1.05fr_1fr] lg:items-center']}>
+    <div>
+      {
+        crumbs.length > 0 && (
+          <nav aria-label="Breadcrumb" class:list={['mb-6 text-xs', dark ? 'text-white/60' : 'text-muted']}>
+            <ol class="flex flex-wrap items-center gap-1.5">
+              <li><a href={href('')} class="hover:underline">Home</a></li>
+              {crumbs.map((c) => (
+                <>
+                  <li aria-hidden="true">/</li>
+                  <li><a href={href(c.href)} class="hover:underline">{c.label}</a></li>
+                </>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+      {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+      <h1 class:list={['h1 mt-3 max-w-4xl', dark && '!text-white']}>{title}</h1>
+      {lead && <p class:list={['lead mt-5 max-w-3xl', dark && '!text-white/75']}>{lead}</p>}
+      <slot />
+    </div>
+    {hasVisual && <div class="min-w-0"><slot name="visual" /></div>}
   </div>
 </section>

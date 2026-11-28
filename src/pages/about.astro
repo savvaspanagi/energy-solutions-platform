@@ -2,90 +2,105 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHeader from '@/components/ui/PageHeader.astro';
-import Section from '@/components/ui/Section.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
 import FounderCard from '@/components/about/FounderCard.astro';
-import Callout from '@/components/ui/Callout.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import Icon from '@/components/ui/Icon.astro';
 import { site } from '@/config/site';
+import { href } from '@/lib/paths';
 
 const founders = await Promise.all(
   (await getCollection('founders'))
     .sort((a, b) => a.data.order - b.data.order)
     .map(async (f) => ({ f, Content: (await render(f)).Content, hasBody: !!f.body?.trim() })),
 );
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
 const values = [
-  { title: 'Scientific rigour', text: 'Methods grounded in engineering principles, peer-reviewed literature and careful validation.' },
-  { title: 'Transparency', text: 'Methods, assumptions, limitations and evaluation results are documented and published.' },
-  { title: 'Reproducibility', text: 'Versioned models, immutable published forecasts and evaluation that others can repeat.' },
-  { title: 'Independence', text: 'An independent initiative — not affiliated with system operators, regulators or market participants.' },
-  { title: 'Honesty about uncertainty', text: 'Forecasts are uncertain. We report errors, failures and limitations as openly as successes.' },
-  { title: 'Collaboration', text: 'Open to working with researchers, engineers and organisations that share these principles.' },
-];
+  { icon: 'grid', title: 'Engineering rigour', text: 'Sound power-system engineering is the foundation of every model, product and recommendation.' },
+  { icon: 'market', title: 'Commercial focus', text: 'We measure success by the decisions we improve and the value our clients realise.' },
+  { icon: 'shield', title: 'Integrity & transparency', text: 'Assumptions, methods and performance are documented and open to scrutiny.' },
+  { icon: 'users', title: 'Partnership', text: 'We work alongside client teams, transfer knowledge and build long-term relationships.' },
+  { icon: 'cpu', title: 'Innovation with purpose', text: 'We apply optimisation, data and AI where they create measurable improvements.' },
+  { icon: 'network', title: 'Openness', text: 'Open standards and interoperable tools that fit into existing systems.' },
+] as const;
 ---
 
-<BaseLayout title="About Us" description={`About ${site.name}: our story, mission, vision, values and founding team.`}>
-  <PageHeader eyebrow="About us" title={`About ${site.name}`} lead={site.tagline} />
+<BaseLayout title="About us" description={`About ${site.name}: an energy technology and engineering company connecting power systems, electricity markets and intelligent technology.`}>
+  <PageHeader dark eyebrow="About us" title="We connect how electricity networks run with how electricity markets work." lead={site.description} crumbs={[{ label: 'About us', href: 'about/' }]} />
 
-  <Section eyebrow="Our story" title="An independent initiative">
-    <div class="grid gap-8 lg:grid-cols-[1.3fr_1fr]">
-      <div class="space-y-4 leading-relaxed text-muted">
-        <p>
-          {site.name} is an independent energy engineering and analytics initiative founded by Savvas Panagi and Petros Ellinas. It aims to develop transparent, data-driven tools for power systems and electricity markets.
-        </p>
-        <p>
-          The first public application is a day-ahead electricity price forecasting and analytics platform for the Cyprus electricity market. It is built around open methods, verifiable publication and honest evaluation.
-        </p>
-        <p>The initiative is expected to evolve into a company in the future. Its final name, logo and corporate identity have not yet been decided.</p>
+  <section class="py-20 sm:py-24">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+      <SectionHeading eyebrow="Our story" title="Built at the intersection of engineering, markets and software." />
+      <div class="space-y-5 body">
+        <p>{site.name} was founded by {site.founders.join(' and ')} to address a gap we saw across the energy sector: network planning and operation, market participation and digital tools are usually handled by different organisations with different models — even though the decisions are increasingly connected.</p>
+        <p>We bring these disciplines together in one company. Our engineering and consulting services help clients make sound decisions about networks and assets. Our market participation and aggregation services turn flexibility into value. Our software products make these processes repeatable, automated and transparent.</p>
+        <p>We are building the company from Cyprus — a fast-changing, isolated power system with a young competitive electricity market — with an approach designed to apply wherever networks and markets are being transformed.</p>
       </div>
-      <Callout tone="neutral" title="Working name">
-        “{site.name}” is a temporary working name used during the initial development phase. The initiative is not yet a registered company.
-      </Callout>
     </div>
-  </Section>
+  </section>
 
-  <Section muted>
-    <div class="grid gap-6 md:grid-cols-2">
-      <div class="card">
+  <section class="border-t border-line bg-surface-2 py-20 sm:py-24">
+    <div class="container-page grid gap-6 md:grid-cols-2">
+      <div class="rounded-lg bg-surface p-8">
         <p class="eyebrow">Mission</p>
-        <p class="mt-3 leading-relaxed text-fg">
-          To make energy systems and electricity markets more transparent and better understood through rigorous engineering, careful use of public data and reproducible analytics.
-        </p>
+        <p class="mt-4 text-xl font-medium leading-snug tracking-tight text-fg">To help network operators, asset owners and market participants plan, operate and monetise modern energy systems — by connecting engineering, markets and digital technology.</p>
       </div>
-      <div class="card">
+      <div class="rounded-lg bg-surface p-8">
         <p class="eyebrow">Vision</p>
-        <p class="mt-3 leading-relaxed text-fg">
-          An energy transition guided by trustworthy data, open methods and sound engineering — where forecasts and analyses are published with the evidence needed to evaluate them.
-        </p>
+        <p class="mt-4 text-xl font-medium leading-snug tracking-tight text-fg">Electricity systems where every network constraint and every unit of flexibility is visible, valued and used efficiently — accelerating a reliable and affordable energy transition.</p>
       </div>
     </div>
-  </Section>
+  </section>
 
-  <Section eyebrow="Our values" title="What guides our work">
-    <ul class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        values.map((v) => (
-          <li class="card">
-            <h3 class="h3">{v.title}</h3>
-            <p class="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
-          </li>
-        ))
-      }
-    </ul>
-  </Section>
-
-  <Section muted eyebrow="Founding team" title="Founders">
-    <div class="grid gap-6 xl:grid-cols-2">
-      {
-        founders.map(({ f, Content, hasBody }) =>
-          hasBody ? (
-            <FounderCard entry={f}>
-              <Content />
-            </FounderCard>
-          ) : (
-            <FounderCard entry={f} />
-          ),
-        )
-      }
+  <section class="py-20 sm:py-24">
+    <div class="container-page">
+      <SectionHeading eyebrow="Values" title="How we work" />
+      <ul class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          values.map((v) => (
+            <li>
+              <span class="text-brand"><Icon name={v.icon} class="h-6 w-6" /></span>
+              <h3 class="h3 mt-4 !text-base">{v.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
+            </li>
+          ))
+        }
+      </ul>
     </div>
-    <p class="mt-6 text-xs text-muted">Profiles marked with ✎ are awaiting information from the founders.</p>
-  </Section>
+  </section>
+
+  <section class="border-t border-line bg-surface-2 py-20 sm:py-24">
+    <div class="container-page">
+      <SectionHeading eyebrow="Leadership" title="Founding team" />
+      <div class="mt-12 grid gap-6 xl:grid-cols-2">
+        {founders.map(({ f, Content, hasBody }) => (hasBody ? <FounderCard entry={f}><Content /></FounderCard> : <FounderCard entry={f} />))}
+      </div>
+    </div>
+  </section>
+
+  <section class="py-20 sm:py-24">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.5fr]">
+      <SectionHeading eyebrow="Research & innovation" title="Innovation that supports what we deliver." lead="We invest in research where it strengthens our products and services — starting with transparent, verifiable electricity price forecasting for Cyprus." />
+      <ul class="grid gap-4 md:grid-cols-2">
+        {
+          projects.map((p) => (
+            <li class="card">
+              <h3 class="h3 !text-base">{p.data.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{p.data.summary}</p>
+              {p.data.link && <a href={href(p.data.link)} class="link-arrow mt-4">{p.data.linkLabel ?? 'Learn more'} →</a>}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="border-t border-line py-14">
+    <div class="container-page flex flex-wrap items-center justify-between gap-4">
+      <p class="text-muted">Follow the development of the company and its platform.</p>
+      <a href={href('timeline/')} class="link-arrow">View milestones →</a>
+    </div>
+  </section>
+
+  <CtaBand />
 </BaseLayout>

@@ -1,54 +1,97 @@
 ---
 import Logo from '@/components/brand/Logo.astro';
+import Icon from '@/components/ui/Icon.astro';
 import ThemeToggle from './ThemeToggle.astro';
-import { mainNav } from '@/config/navigation';
+import { mainNav, headerCta } from '@/config/navigation';
+import { getMenus } from '@/lib/menus';
 import { href, isActive } from '@/lib/paths';
 import { t } from '@/i18n/ui';
 
 const current = Astro.url.pathname;
+const menus = await getMenus();
+const activeFor = (item: (typeof mainNav)[number]) => {
+  if (isActive(current, item.href)) return true;
+  if (item.menu === 'company') return ['timeline/', 'contact/'].some((p) => isActive(current, p));
+  return false;
+};
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur supports-[backdrop-filter]:bg-[color-mix(in_oklab,var(--bg)_75%,transparent)]">
+<header class="sticky top-0 z-40 border-b border-line bg-[color-mix(in_oklab,var(--bg)_92%,transparent)] backdrop-blur">
   <div class="container-page flex h-16 items-center justify-between gap-4">
-    <a href={href('')} class="shrink-0 rounded-lg" aria-label="Home">
+    <a href={href('')} class="shrink-0" aria-label="SAPEL Energy Solutions — home">
       <span class="hidden sm:inline"><Logo /></span>
       <span class="sm:hidden"><Logo compact /></span>
     </a>
 
-    <nav aria-label="Main" class="hidden lg:block">
-      <ul class="flex items-center gap-1">
+    <nav aria-label="Main" class="hidden h-full lg:block">
+      <ul class="flex h-full items-stretch gap-1">
         {
           mainNav.map((item) => {
-            const active = isActive(current, item.href);
+            const m = item.menu ? menus[item.menu] : null;
+            const active = activeFor(item);
             return (
-              <li class="group relative">
+              <li class="group flex items-stretch">
                 <a
                   href={href(item.href)}
-                  aria-current={active && item.href !== '' ? 'page' : current === href('') && item.href === '' ? 'page' : undefined}
+                  aria-current={active ? 'page' : undefined}
+                  aria-haspopup={m ? 'true' : undefined}
                   class:list={[
-                    'inline-flex items-center gap-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                    active ? 'text-brand' : 'text-muted hover:text-fg',
+                    'inline-flex items-center gap-1 border-b-2 px-3 text-[15px] font-medium transition-colors',
+                    active ? 'border-brand text-fg' : 'border-transparent text-muted hover:text-fg group-hover:text-fg',
                   ]}
                 >
                   {item.label}
-                  {item.children && (
-                    <svg class="h-3.5 w-3.5 opacity-60" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  {m && (
+                    <svg class="h-3.5 w-3.5 opacity-60 transition-transform group-hover:rotate-180" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                       <path d="M5.3 7.3a1 1 0 0 1 1.4 0L10 10.6l3.3-3.3a1 1 0 1 1 1.4 1.4l-4 4a1 1 0 0 1-1.4 0l-4-4a1 1 0 0 1 0-1.4z" />
                     </svg>
                   )}
                 </a>
-                {item.children && (
-                  <div class="invisible absolute left-1/2 top-full z-50 w-[30rem] -translate-x-1/2 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
-                    <ul class="grid grid-cols-2 gap-1 rounded-2xl border border-line bg-surface p-2 shadow-xl">
-                      {item.children.map((c) => (
-                        <li>
-                          <a href={href(c.href)} class="block rounded-xl p-3 hover:bg-surface-2">
-                            <span class:list={['block text-sm font-semibold', isActive(current, c.href) ? 'text-brand' : 'text-fg']}>{c.label}</span>
-                            {c.description && <span class="mt-0.5 block text-xs leading-snug text-muted">{c.description}</span>}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
+                {m && (
+                  <div class="invisible absolute inset-x-0 top-full z-50 border-b border-line bg-bg opacity-0 shadow-[0_24px_48px_-24px_rgba(11,27,51,0.25)] transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+                    <div class="container-page grid grid-cols-[17rem_1fr] gap-10 py-8">
+                      <div class="border-r border-line pr-8">
+                        <p class="eyebrow">{m.title}</p>
+                        <p class="mt-3 text-sm leading-relaxed text-muted">{m.intro}</p>
+                        <a href={href(m.overview.href)} class="link-arrow mt-5">{m.overview.label} →</a>
+                      </div>
+                      <div class:list={['grid gap-x-8 gap-y-1', m.secondary ? 'grid-cols-[1fr_14rem]' : '']}>
+                        <ul class:list={['grid content-start gap-1', m.links.length > 4 ? 'grid-cols-2' : 'grid-cols-1']}>
+                          {m.links.map((l) => (
+                            <li>
+                              <a href={href(l.href)} class="group/l flex gap-3 rounded-md p-3 hover:bg-surface-2">
+                                {l.icon && (
+                                  <span class="mt-0.5 text-brand">
+                                    <Icon name={l.icon as any} class="h-5 w-5" />
+                                  </span>
+                                )}
+                                <span>
+                                  <span class="flex items-center gap-2 text-sm font-semibold text-fg group-hover/l:text-brand">
+                                    {l.label}
+                                    {l.tag && <span class="tag !py-0.5 !text-[10px]">{l.tag}</span>}
+                                  </span>
+                                  {l.description && <span class="mt-0.5 block text-xs leading-snug text-muted">{l.description}</span>}
+                                </span>
+                              </a>
+                            </li>
+                          ))}
+                        </ul>
+                        {m.secondary && (
+                          <div class="border-l border-line pl-6">
+                            <p class="px-1 pb-2 text-xs font-semibold uppercase tracking-wide text-muted">{m.secondary.title}</p>
+                            <ul class="space-y-0.5">
+                              {m.secondary.links.map((l) => (
+                                <li>
+                                  <a href={href(l.href)} class="block rounded-md px-1 py-1.5 text-sm text-fg hover:text-brand">
+                                    {l.label}
+                                  </a>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
+                      </div>
+                    </div>
                   </div>
                 )}
               </li>
@@ -60,13 +103,8 @@ const current = Astro.url.pathname;
 
     <div class="flex items-center gap-2">
       <ThemeToggle />
-      <button
-        type="button"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-line text-fg lg:hidden"
-        aria-controls="mobile-nav"
-        aria-expanded="false"
-        data-mobile-toggle
-      >
+      <a href={href(headerCta.href)} class="btn-primary hidden !px-4 !py-2 sm:inline-flex">{headerCta.label}</a>
+      <button type="button" class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-line text-fg lg:hidden" aria-controls="mobile-nav" aria-expanded="false" data-mobile-toggle>
         <span class="sr-only">{t('nav.menu')}</span>
         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round"></path>
@@ -76,31 +114,40 @@ const current = Astro.url.pathname;
   </div>
 
   <nav id="mobile-nav" aria-label="Main mobile" class="hidden border-t border-line bg-bg lg:hidden" data-mobile-nav>
-    <ul class="container-page max-h-[calc(100vh-4rem)] space-y-1 overflow-y-auto py-4">
-      {
-        mainNav.map((item) => (
-          <li>
-            <a
-              href={href(item.href)}
-              class:list={['block rounded-lg px-3 py-2 text-base font-medium', isActive(current, item.href) ? 'bg-surface-2 text-brand' : 'text-fg']}
-            >
-              {item.label}
-            </a>
-            {item.children && (
-              <ul class="ml-3 mt-1 space-y-0.5 border-l border-line pl-3">
-                {item.children.map((c) => (
-                  <li>
-                    <a href={href(c.href)} class:list={['block rounded-lg px-3 py-1.5 text-sm', isActive(current, c.href) ? 'text-brand' : 'text-muted']}>
-                      {c.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </li>
-        ))
-      }
-    </ul>
+    <div class="container-page max-h-[calc(100vh-4rem)] overflow-y-auto py-3">
+      <ul class="divide-y divide-line">
+        {
+          mainNav.map((item) => {
+            const m = item.menu ? menus[item.menu] : null;
+            return (
+              <li>
+                {m ? (
+                  <details class="group py-1">
+                    <summary class="flex cursor-pointer list-none items-center justify-between py-2.5 text-base font-medium text-fg">
+                      {item.label}
+                      <span class="text-muted transition-transform group-open:rotate-45" aria-hidden="true">+</span>
+                    </summary>
+                    <ul class="mb-2 space-y-0.5 pl-1">
+                      <li>
+                        <a href={href(m.overview.href)} class="block py-1.5 text-sm font-semibold text-brand">{m.overview.label}</a>
+                      </li>
+                      {m.links.map((l) => (
+                        <li>
+                          <a href={href(l.href)} class="block py-1.5 text-sm text-muted hover:text-fg">{l.label}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <a href={href(item.href)} class="block py-2.5 text-base font-medium text-fg">{item.label}</a>
+                )}
+              </li>
+            );
+          })
+        }
+      </ul>
+      <a href={href(headerCta.href)} class="btn-primary mt-4 w-full">{headerCta.label}</a>
+    </div>
   </nav>
 </header>
 
@@ -113,10 +160,13 @@ const current = Astro.url.pathname;
     nav?.classList.toggle('hidden', open);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && btn?.getAttribute('aria-expanded') === 'true') {
-      btn.setAttribute('aria-expanded', 'false');
-      nav?.classList.add('hidden');
-      btn.focus();
+    if (e.key === 'Escape') {
+      if (btn?.getAttribute('aria-expanded') === 'true') {
+        btn.setAttribute('aria-expanded', 'false');
+        nav?.classList.add('hidden');
+        btn.focus();
+      }
+      (document.activeElement as HTMLElement | null)?.closest('nav[aria-label="Main"]') && (document.activeElement as HTMLElement).blur();
     }
   });
 </script>

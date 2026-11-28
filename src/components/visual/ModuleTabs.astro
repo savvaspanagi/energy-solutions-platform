@@ -1,0 +1,85 @@
+---
+/** Tabbed showcase of the platform modules (progressively enhanced; all panels visible without JS). */
+import type { CollectionEntry } from 'astro:content';
+import Icon from '@/components/ui/Icon.astro';
+import Mockup from './Mockup.astro';
+import { href } from '@/lib/paths';
+
+interface Props {
+  products: CollectionEntry<'products'>[];
+}
+const { products } = Astro.props;
+---
+
+<div data-tabs class="grid gap-8">
+  <div role="tablist" aria-label="Platform modules" class="flex gap-1 overflow-x-auto border-b border-line [&[hidden]]:hidden" data-tablist hidden>
+    {
+      products.map((p, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${p.id}`}
+          aria-controls={`panel-${p.id}`}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          tabindex={i === 0 ? 0 : -1}
+          class="-mb-px flex shrink-0 items-center gap-2 border-b-2 border-transparent px-4 py-3 text-sm font-medium text-muted aria-selected:border-brand aria-selected:text-fg"
+        >
+          <span class="font-mono text-[11px] uppercase tracking-wider">{p.data.module}</span>
+          <span class="hidden sm:inline">· {p.data.name.replace('SAPEL ', '')}</span>
+        </button>
+      ))
+    }
+  </div>
+  {
+    products.map((p) => (
+      <div role="tabpanel" id={`panel-${p.id}`} aria-labelledby={`tab-${p.id}`} data-panel class="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] [&[hidden]]:hidden">
+        <div>
+          <p class="tag">{p.data.module}</p>
+          <h3 class="mt-4 text-2xl font-medium tracking-tight text-fg sm:text-3xl">{p.data.name}</h3>
+          <p class="body mt-3">{p.data.tagline}</p>
+          <ul class="mt-6 space-y-3">
+            {p.data.capabilities.slice(0, 4).map((c) => (
+              <li class="flex gap-3">
+                <span class="mt-0.5 text-brand"><Icon name={c.icon} class="h-5 w-5" /></span>
+                <span>
+                  <span class="block text-sm font-semibold text-fg">{c.title}</span>
+                  <span class="block text-sm text-muted">{c.text}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
+          <a href={href(`products/${p.id}/`)} class="link-arrow mt-7">Explore {p.data.name} →</a>
+        </div>
+        <Mockup type={p.data.mockup} />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[data-tablist]');
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    if (!list) return;
+    list.hidden = false;
+    const select = (i: number) => {
+      tabs.forEach((t, j) => {
+        t.setAttribute('aria-selected', String(i === j));
+        t.tabIndex = i === j ? 0 : -1;
+      });
+      panels.forEach((p, j) => (p.hidden = i !== j));
+    };
+    select(0);
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        const n = (i + d + tabs.length) % tabs.length;
+        select(n);
+        tabs[n].focus();
+      });
+    });
+  });
+</script>

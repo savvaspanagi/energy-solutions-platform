@@ -25,13 +25,13 @@ const current = Astro.url.pathname;
         <ol class="flex flex-wrap items-center gap-1">
           <li><a href={href('')} class="hover:text-brand">Home</a></li>
           <li aria-hidden="true">/</li>
-          <li><a href={href(app.href)} class="hover:text-brand">{app.shortTitle}</a></li>
+          <li><a href={href(app.href)} class="hover:text-brand">Market Insights</a></li>
           {current !== href(app.href) && (<><li aria-hidden="true">/</li><li class="text-fg" aria-current="page">{title}</li></>)}
         </ol>
       </nav>
       <div class="flex flex-wrap items-end justify-between gap-4 pb-6 pt-4">
         <div class="max-w-3xl">
-          <p class="eyebrow">{app.title}</p>
+          <p class="eyebrow">Market Insights · {app.shortTitle}</p>
           <h1 class="h1 mt-2 !text-3xl sm:!text-4xl">{title}</h1>
           {lead && <p class="lead mt-3 !text-base sm:!text-lg">{lead}</p>}
         </div>

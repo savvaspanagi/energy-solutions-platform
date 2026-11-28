@@ -1,110 +1,261 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Section from '@/components/ui/Section.astro';
-import ExpertiseCard from '@/components/expertise/ExpertiseCard.astro';
-import ProjectCard from '@/components/ui/ProjectCard.astro';
-import TimelineList from '@/components/timeline/TimelineList.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import GridToMarket from '@/components/visual/GridToMarket.astro';
+import ModuleTabs from '@/components/visual/ModuleTabs.astro';
 import LatestForecastPreview from '@/components/market/LatestForecastPreview';
+import TimelineList from '@/components/timeline/TimelineList.astro';
 import { site } from '@/config/site';
-import { applications } from '@/config/applications';
 import { href } from '@/lib/paths';
 import { sortTimeline } from '@/lib/timeline';
 
-const expertise = (await getCollection('expertise')).sort((a, b) => a.data.order - b.data.order);
-const projects = (await getCollection('projects')).filter((p) => p.data.featured).sort((a, b) => a.data.order - b.data.order);
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
 const milestones = sortTimeline(await getCollection('timeline')).filter((e) => e.data.status !== 'planned').slice(0, 3);
-const cyprus = applications.find((a) => a.id === 'cyprus-market')!;
+
+const domains = ['Power systems', 'Electricity markets', 'Distributed energy resources', 'Flexibility', 'Optimisation', 'Digital technologies', 'Engineering consulting'];
+const shifts = [
+  { icon: 'solar', title: 'Distributed and variable generation', text: 'Rooftop PV, utility-scale renewables and storage change power flows on networks designed for one-way supply — and reshape market prices hour by hour.' },
+  { icon: 'plug', title: 'Electrification of demand', text: 'Heat pumps, EV charging and new industrial loads add demand where networks have the least headroom.' },
+  { icon: 'market', title: 'Competitive, volatile markets', text: 'Producers, suppliers and flexible consumers must forecast, bid and balance positions in increasingly dynamic markets.' },
+  { icon: 'database', title: 'Data without integration', text: 'Network, metering and market data sit in separate systems, so critical decisions are still made manually.' },
+] as const;
+const engagement = [
+  { icon: 'doc', title: 'Consulting projects', text: 'Defined-scope studies and advisory engagements with clear deliverables, timelines and reusable models.' },
+  { icon: 'gauge', title: 'Managed services', text: 'Ongoing forecasting, optimisation and market operation delivered by our team on your behalf.' },
+  { icon: 'layers', title: 'Software subscriptions', text: 'Platform modules deployed in the cloud or on-premise, with onboarding, integration and support.' },
+] as const;
+const principles = [
+  { title: 'Grid and market in one view', text: 'Our engineers understand both power-flow physics and market rules — and design every solution around both.' },
+  { title: 'Engineering first', text: 'Optimisation and AI are applied where they add measurable value, on top of sound power-system engineering.' },
+  { title: 'Transparent by design', text: 'Assumptions, methods and performance are documented; forecast accuracy is published and independently verifiable.' },
+  { title: 'Open and interoperable', text: 'Open standards and documented interfaces so our tools fit your systems — not the other way round.' },
+];
 ---
 
 <BaseLayout>
   <!-- Hero -->
-  <section class="relative overflow-hidden border-b border-line">
-    <div class="grid-bg pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" aria-hidden="true"></div>
-    <div class="container-page relative grid gap-12 py-16 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
+  <section class="band-dark relative overflow-hidden">
+    <div class="grid-bg pointer-events-none absolute inset-0 opacity-[0.12] [mask-image:radial-gradient(ellipse_at_30%_40%,black_20%,transparent_75%)]" aria-hidden="true"></div>
+    <div class="container-page relative grid gap-12 pb-16 pt-16 sm:pt-24 lg:grid-cols-[1.08fr_1fr] lg:items-center lg:pb-24">
       <div>
-        <p class="eyebrow">Independent energy engineering &amp; analytics initiative</p>
-        <h1 class="mt-4 text-4xl font-semibold tracking-tight text-fg sm:text-5xl lg:text-6xl">{site.name}</h1>
-        <p class="mt-4 text-2xl font-medium tracking-tight text-brand sm:text-3xl">{site.tagline}</p>
-        <p class="lead mt-6 max-w-2xl">{site.description}</p>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a href={href(cyprus.href)} class="btn-primary">Explore the Cyprus Market platform</a>
-          <a href={href('about/')} class="btn-secondary">About the initiative</a>
+        <p class="eyebrow">{site.descriptor}</p>
+        <h1 class="mt-5 text-4xl font-medium leading-[1.06] tracking-[-0.02em] text-white sm:text-5xl lg:text-[3.6rem]">{site.headline}</h1>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-white/75">{site.description}</p>
+        <div class="mt-9 flex flex-wrap gap-3">
+          <a href={href('solutions/')} class="btn-on-dark">Explore our solutions</a>
+          <a href={href('contact/')} class="btn-ghost-dark">Talk to our team</a>
         </div>
       </div>
-      <div class="card">
+      <div class="rounded-xl border border-white/10 bg-white/[0.03] p-3 sm:p-5">
+        <GridToMarket />
+      </div>
+    </div>
+    <div class="relative border-t border-white/10">
+      <ul class="container-page flex flex-wrap gap-x-6 gap-y-2 py-5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/55">
+        {domains.map((d) => <li>{d}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- Challenge -->
+  <section class="py-20 sm:py-28">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.2fr]">
+      <SectionHeading eyebrow="The challenge" title="The energy transition is happening on the grid and in the market — at the same time." />
+      <div>
+        <p class="lead">Networks are being asked to host more generation and demand than they were designed for, while markets reward speed, accuracy and flexibility. Organisations need to make physical and commercial decisions together — with better data and better tools.</p>
+        <ul class="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+          {
+            shifts.map((s) => (
+              <li>
+                <span class="text-grid"><Icon name={s.icon} class="h-6 w-6" /></span>
+                <h3 class="h3 mt-3 !text-base">{s.title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">{s.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Differentiator -->
+  <section class="pb-20 sm:pb-28">
+    <div class="container-page">
+      <div class="panel">
+        <SectionHeading eyebrow="Our answer" title="From grid physics to market value." lead={site.differentiator} />
+        <div class="mt-12 grid gap-4 lg:grid-cols-[1fr_auto_1fr_auto_1fr] lg:items-stretch">
+          <div class="rounded-lg border-t-4 border-grid bg-surface p-6">
+            <p class="font-mono text-xs uppercase tracking-[0.14em] text-grid">Physical network</p>
+            <ul class="mt-4 space-y-2 text-sm text-fg">
+              <li>Power flows, voltage and thermal limits</li>
+              <li>Hosting capacity and connection constraints</li>
+              <li>Distributed generation, storage and new loads</li>
+              <li>Network planning and operation</li>
+            </ul>
+          </div>
+          <div class="hidden items-center text-2xl text-muted lg:flex" aria-hidden="true">⟷</div>
+          <div class="rounded-lg border-t-4 border-brand bg-surface p-6">
+            <p class="font-mono text-xs uppercase tracking-[0.14em] text-brand">SAPEL</p>
+            <ul class="mt-4 space-y-2 text-sm text-fg">
+              <li>Network and asset models</li>
+              <li>Forecasting and optimisation</li>
+              <li>Shared data foundation and APIs</li>
+              <li>Engineering judgement and operations</li>
+            </ul>
+          </div>
+          <div class="hidden items-center text-2xl text-muted lg:flex" aria-hidden="true">⟷</div>
+          <div class="rounded-lg border-t-4 border-market bg-surface p-6">
+            <p class="font-mono text-xs uppercase tracking-[0.14em] text-market">Electricity market</p>
+            <ul class="mt-4 space-y-2 text-sm text-fg">
+              <li>Prices, bids and schedules</li>
+              <li>Portfolio positions and imbalance</li>
+              <li>Flexibility and aggregation value</li>
+              <li>Settlement and performance</li>
+            </ul>
+          </div>
+        </div>
+        <p class="body mt-8 max-w-3xl">Most providers optimise one side. We design solutions where the two meet: storage bids that the network can deliver, flexibility that relieves congestion and earns revenue, and connection decisions informed by the market value of the asset.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Business lines -->
+  <section class="border-t border-line py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeading eyebrow="What we do" title="Three business lines. One integrated capability." lead="Engineering advice, market operations and software reinforce each other: our studies become tools, our tools power our services, and our services keep our engineering grounded in practice." />
+      <div class="mt-14 grid gap-6 lg:grid-cols-3">
+        {
+          solutions.map((s) => (
+            <article class:list={['domain-' + s.data.domain, 'flex flex-col rounded-lg border border-line bg-surface p-7 transition-shadow hover:shadow-[0_20px_40px_-28px_rgba(11,27,51,0.45)]']}>
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-md bg-[color-mix(in_oklab,var(--domain)_12%,transparent)] text-[var(--domain)]">
+                <Icon name={s.data.icon} class="h-6 w-6" />
+              </span>
+              <h3 class="mt-6 text-xl font-semibold tracking-tight text-fg">{s.data.title}</h3>
+              <p class="mt-3 text-sm leading-relaxed text-muted">{s.data.summary}</p>
+              <ul class="mt-6 space-y-2 border-t border-line pt-5 text-sm text-fg">
+                {s.data.offerings.slice(0, 4).map((o) => (
+                  <li class="flex gap-2">
+                    <span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--domain)]" aria-hidden="true" />
+                    {o.title}
+                  </li>
+                ))}
+              </ul>
+              <a href={href(`solutions/${s.id}/`)} class="link-arrow mt-auto pt-7">
+                Explore {s.data.shortTitle} →
+              </a>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Platform -->
+  <section class="border-t border-line bg-surface-2 py-20 sm:py-28">
+    <div class="container-page">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeading eyebrow="Software" title={site.platformName} lead="Five modules on one shared data model — from planning the network to bidding in the market. Use a single module or the complete suite." />
+        <a href={href('products/')} class="btn-secondary">Platform overview</a>
+      </div>
+      <div class="mt-12">
+        <ModuleTabs products={products} />
+      </div>
+    </div>
+  </section>
+
+  <!-- Industries -->
+  <section class="py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeading eyebrow="Who we serve" title="Built for the organisations that plan, operate and trade energy." />
+      <div class="mt-12 grid gap-px overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+        {
+          industries.map((i) => (
+            <a href={href(`industries/#${i.id}`)} class="group flex flex-col bg-surface p-6 hover:bg-surface-2">
+              <span class="text-brand"><Icon name={i.data.icon} class="h-6 w-6" /></span>
+              <h3 class="mt-4 text-base font-semibold text-fg group-hover:text-brand">{i.data.shortTitle}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{i.data.summary}</p>
+            </a>
+          ))
+        }
+        <a href={href('industries/')} class="flex flex-col justify-end bg-surface p-6 hover:bg-surface-2">
+          <span class="link-arrow">All industries →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Engagement -->
+  <section class="border-t border-line py-20 sm:py-28">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+      <SectionHeading eyebrow="How we work" title="Flexible engagement, from a single study to long-term operation." lead="Most relationships start with a focused question. When the answer needs to be repeated every day, it becomes a service or a software module." />
+      <div class="grid gap-6 sm:grid-cols-3">
+        {
+          engagement.map((e, i) => (
+            <div class="border-t-2 border-fg pt-5">
+              <p class="font-mono text-xs text-muted">0{i + 1}</p>
+              <span class="mt-3 block text-brand"><Icon name={e.icon} class="h-6 w-6" /></span>
+              <h3 class="h3 mt-3 !text-base">{e.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{e.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Market insights -->
+  <section class="border-t border-line bg-surface-2 py-20 sm:py-28">
+    <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-center">
+      <div>
+        <SectionHeading eyebrow="Market insights" title="Forecasts with a verifiable track record." lead="Our public Cyprus electricity market platform is built to publish day-ahead price forecasts at 30-minute resolution, with an immutable archive and live accuracy measured only on forecasts demonstrably published before market results. It is currently in beta." />
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href={href('cyprus-market/')} class="btn-primary">Explore Market Insights</a>
+          <a href={href('cyprus-market/methodology/')} class="btn-secondary">Methodology</a>
+        </div>
+      </div>
+      <div class="card !p-5 sm:!p-6">
         <div class="mb-4 flex items-center justify-between">
-          <h2 class="text-sm font-semibold text-fg">Latest Cyprus day-ahead price forecast</h2>
-          <span class="text-xs text-muted">EUR/MWh</span>
+          <h3 class="text-sm font-semibold text-fg">Latest Cyprus day-ahead price forecast</h3>
+          <span class="font-mono text-[11px] text-muted">EUR/MWh</span>
         </div>
         <LatestForecastPreview client:visible />
       </div>
     </div>
   </section>
 
-  <!-- Mission & vision -->
-  <Section eyebrow="Who we are" title="Mission and vision">
-    <div class="grid gap-6 md:grid-cols-2">
-      <div class="card">
-        <h3 class="h3">Our mission</h3>
-        <p class="mt-3 leading-relaxed text-muted">
-          To make energy systems and electricity markets more transparent and better understood through rigorous engineering, careful use of public data and reproducible analytics.
-        </p>
+  <!-- Principles -->
+  <section class="py-20 sm:py-28">
+    <div class="container-page">
+      <SectionHeading eyebrow="Why SAPEL" title="Engineering credibility, commercial focus." />
+      <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          principles.map((p) => (
+            <div>
+              <span class="block h-0.5 w-10 bg-brand" aria-hidden="true" />
+              <h3 class="h3 mt-5 !text-base">{p.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{p.text}</p>
+            </div>
+          ))
+        }
       </div>
-      <div class="card">
-        <h3 class="h3">Our vision</h3>
-        <p class="mt-3 leading-relaxed text-muted">
-          An energy transition guided by trustworthy data, open methods and sound engineering — where forecasts and analyses are published with the evidence needed to evaluate them.
-        </p>
+    </div>
+  </section>
+
+  <!-- Milestones -->
+  <section class="border-t border-line py-20">
+    <div class="container-page grid gap-10 lg:grid-cols-[1fr_1.6fr]">
+      <div>
+        <SectionHeading eyebrow="Milestones" title="Building the company." />
+        <a href={href('timeline/')} class="link-arrow mt-6">All milestones →</a>
       </div>
-    </div>
-  </Section>
-
-  <!-- Expertise -->
-  <Section muted eyebrow="Expertise & solutions" title="Areas of expertise" lead="Current activities are focused on electricity markets and forecasting. Other areas are potential future services and are labelled as such.">
-    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      {expertise.slice(0, 6).map((e) => <ExpertiseCard entry={e} />)}
-    </div>
-    <a href={href('expertise/')} class="link mt-8 inline-block">View all expertise areas →</a>
-  </Section>
-
-  <!-- Featured projects -->
-  <Section eyebrow="Projects" title="Featured projects">
-    <div class="grid gap-5 md:grid-cols-2">
-      {projects.map((p) => <ProjectCard entry={p} />)}
-    </div>
-  </Section>
-
-  <!-- Cyprus Market platform -->
-  <Section muted eyebrow="Cyprus Market platform" title={cyprus.title} lead={cyprus.summary}>
-    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {
-        cyprus.sections.map((s) => (
-          <a href={href(s.href)} class="card group block transition-colors hover:border-brand">
-            <h3 class="text-base font-semibold text-fg group-hover:text-brand">{s.label} →</h3>
-            <p class="mt-2 text-sm text-muted">{s.description}</p>
-          </a>
-        ))
-      }
-    </div>
-  </Section>
-
-  <!-- Timeline -->
-  <Section eyebrow="Timeline" title="Latest milestones">
-    <div class="max-w-3xl">
       <TimelineList entries={milestones} />
     </div>
-    <a href={href('timeline/')} class="link mt-6 inline-block">View the full timeline →</a>
-  </Section>
+  </section>
 
-  <!-- Contact -->
-  <Section>
-    <div class="card flex flex-col items-start justify-between gap-6 bg-gradient-to-br from-brand/10 to-accent/10 p-8 md:flex-row md:items-center">
-      <div class="max-w-2xl">
-        <h2 class="h2">Let's collaborate</h2>
-        <p class="mt-3 text-muted">{site.contact.collaborationNote}</p>
-      </div>
-      <a href={href('contact/')} class="btn-primary shrink-0">Get in touch</a>
-    </div>
-  </Section>
+  <CtaBand secondary={{ label: 'Explore the platform', href: 'products/' }} />
 </BaseLayout>
