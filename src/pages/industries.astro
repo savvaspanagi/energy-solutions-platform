@@ -1,0 +1,66 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import Icon from '@/components/ui/Icon.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { href } from '@/lib/paths';
+
+const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
+const solutions = await getCollection('solutions');
+const products = await getCollection('products');
+const sol = (id: string) => solutions.find((s) => s.id === id);
+const prod = (id: string) => products.find((p) => p.id === id);
+for (const i of industries) for (const id of [...i.data.solutions, ...i.data.products]) if (!sol(id) && !prod(id)) throw new Error(`industries/${i.id}: unknown reference "${id}"`);
+---
+
+<BaseLayout title="Industries" description="How SAPEL Energy Solutions supports system operators, generators, storage owners, suppliers, energy users, aggregators and investors.">
+  <PageHeader eyebrow="Industries" title="Solutions for every part of the electricity value chain." lead="From the network operator planning the grid to the producer bidding in the market — each segment faces physical and commercial challenges that are increasingly connected." crumbs={[{ label: 'Industries', href: 'industries/' }]}>
+    <nav aria-label="Industries on this page" class="mt-8 flex flex-wrap gap-2">
+      {industries.map((i) => <a href={`#${i.id}`} class="rounded-md border border-line bg-surface px-3 py-1.5 text-sm text-fg hover:border-fg">{i.data.shortTitle}</a>)}
+    </nav>
+  </PageHeader>
+
+  {
+    industries.map((i, idx) => (
+      <section id={i.id} class:list={['scroll-mt-20 py-16 sm:py-20', idx % 2 === 1 && 'border-y border-line bg-surface-2']}>
+        <div class="container-page grid gap-10 lg:grid-cols-[1fr_1.7fr]">
+          <div>
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-md bg-brand/10 text-brand"><Icon name={i.data.icon} class="h-6 w-6" /></span>
+            <h2 class="h2 mt-5 !text-2xl sm:!text-3xl">{i.data.title}</h2>
+            <p class="body mt-3">{i.data.summary}</p>
+          </div>
+          <div class="grid gap-8 md:grid-cols-2">
+            <div>
+              <p class="eyebrow">Challenges</p>
+              <ul class="mt-4 space-y-3">
+                {i.data.challenges.map((c) => (
+                  <li class="flex gap-3 text-sm text-fg">
+                    <span class="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-market" aria-hidden="true" />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <p class="eyebrow">How we help</p>
+              <ul class="mt-4 space-y-3">
+                {i.data.howWeHelp.map((c) => (
+                  <li class="flex gap-3 text-sm text-fg">
+                    <span class="mt-0.5 text-grid"><Icon name="check" class="h-4 w-4" /></span>
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div class="flex flex-wrap gap-2 border-t border-line pt-5 md:col-span-2">
+              {i.data.solutions.map((id) => <a href={href(`solutions/${id}/`)} class="rounded-md bg-ink px-3 py-1.5 text-xs font-semibold text-on-ink hover:bg-brand hover:text-white">{sol(id)!.data.shortTitle}</a>)}
+              {i.data.products.map((id) => <a href={href(`products/${id}/`)} class="rounded-md border border-line px-3 py-1.5 text-xs font-semibold text-fg hover:border-fg">{prod(id)!.data.name}</a>)}
+            </div>
+          </div>
+        </div>
+      </section>
+    ))
+  }
+  <CtaBand />
+</BaseLayout>

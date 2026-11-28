@@ -1,27 +1,33 @@
 ---
 import Logo from '@/components/brand/Logo.astro';
 import { site } from '@/config/site';
-import { footerNav } from '@/config/navigation';
-import { disclaimers } from '@/config/market';
+import { getMenus } from '@/lib/menus';
 import { href } from '@/lib/paths';
 import { t } from '@/i18n/ui';
 
 const year = new Date().getFullYear();
 const social = site.social.filter((s) => s.href);
+const menus = await getMenus();
+const cols = [
+  { title: 'Solutions', links: [{ label: 'Overview', href: 'solutions/' }, ...menus.solutions.links] },
+  { title: 'Products', links: [{ label: 'Platform overview', href: 'products/' }, ...menus.products.links] },
+  { title: 'Market Insights', links: [{ label: 'Cyprus Market', href: menus.insights.overview.href }, ...menus.insights.links] },
+  { title: 'Company', links: [...menus.company.links, { label: 'Industries', href: 'industries/' }] },
+];
 ---
 
-<footer class="mt-24 border-t border-line bg-surface-2">
-  <div class="container-page grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
+<footer class="band-dark border-t border-white/10">
+  <div class="container-page grid gap-12 py-16 lg:grid-cols-[1.3fr_3fr]">
     <div class="max-w-sm">
-      <Logo />
-      <p class="mt-4 text-sm text-muted">{site.tagline}</p>
-      <p class="mt-3 text-xs leading-relaxed text-muted">{site.legalStatus}</p>
+      <Logo onDark />
+      <p class="mt-5 text-sm leading-relaxed text-white/70">{site.differentiator}</p>
+      <p class="mt-4 text-sm text-white/70">{site.contact.location}</p>
       {
         social.length > 0 && (
-          <ul class="mt-4 flex gap-3">
+          <ul class="mt-5 flex gap-4">
             {social.map((s) => (
               <li>
-                <a href={s.href} class="text-sm text-muted hover:text-brand" rel="noopener" target="_blank">
+                <a href={s.href} class="text-sm text-white/70 hover:text-white" rel="noopener" target="_blank">
                   {s.label}
                 </a>
               </li>
@@ -30,30 +36,29 @@ const social = site.social.filter((s) => s.href);
         )
       }
     </div>
-    {
-      footerNav.map((col) => (
-        <div>
-          <h2 class="text-sm font-semibold text-fg">{col.title}</h2>
-          <ul class="mt-3 space-y-2">
-            {col.links.map((l) => (
-              <li>
-                <a href={href(l.href)} class="text-sm text-muted hover:text-brand">
-                  {l.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))
-    }
+    <div class="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        cols.map((col) => (
+          <div>
+            <h2 class="font-mono text-xs font-medium uppercase tracking-[0.16em] text-[#8fb0ff]">{col.title}</h2>
+            <ul class="mt-4 space-y-2.5">
+              {col.links.map((l) => (
+                <li>
+                  <a href={href(l.href)} class="text-sm text-white/75 hover:text-white">
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
   </div>
-  <div class="border-t border-line">
-    <div class="container-page space-y-2 py-6 text-xs leading-relaxed text-muted">
-      <p>{disclaimers.independence} {disclaimers.informational}</p>
-      <p>
-        © {year} {site.name}. {t('footer.rights')}
-        {site.nameIsProvisional && <span> {t('footer.provisional')}</span>}
-      </p>
+  <div class="border-t border-white/10">
+    <div class="container-page flex flex-col gap-2 py-6 text-xs leading-relaxed text-white/55 md:flex-row md:items-start md:justify-between">
+      <p>© {year} {site.name}. {t('footer.rights')}</p>
+      {site.conceptNotice.enabled && <p class="max-w-3xl md:text-right">{site.conceptNotice.text}</p>}
     </div>
   </div>
 </footer>

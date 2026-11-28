@@ -1,6 +1,7 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/ibm-plex-sans';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
 import '@/styles/global.css';
 import SEO from '@/components/layout/SEO.astro';
 import Header from '@/components/layout/Header.astro';
@@ -16,20 +17,23 @@ interface Props {
 }
 const { title, description, noindex } = Astro.props;
 const brandVars = [
+  `--brand-navy:${site.colors.navy}`,
   `--brand-primary:${site.colors.primary}`,
   `--brand-primary-dark:${site.colors.primaryDark}`,
-  `--brand-accent:${site.colors.accent}`,
-  `--brand-accent-dark:${site.colors.accentDark}`,
-  `--brand-energy:${site.colors.energy}`,
+  `--brand-grid:${site.colors.grid}`,
+  `--brand-grid-dark:${site.colors.gridDark}`,
+  `--brand-market:${site.colors.market}`,
+  `--brand-market-dark:${site.colors.marketDark}`,
   `--font-brand-sans:${site.typography.sans}`,
   `--font-brand-mono:${site.typography.mono}`,
 ].join(';');
 ---
 
 <!doctype html>
-<html lang={site.defaultLocale} style={brandVars}>
+<html lang={site.defaultLocale}>
   <head>
     <meta charset="utf-8" />
+    <style is:inline set:html={`:root{${brandVars}}`}></style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" type="image/svg+xml" href={href('favicon.svg')} />

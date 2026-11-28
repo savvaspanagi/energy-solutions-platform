@@ -1,0 +1,173 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Faq from '@/components/ui/Faq.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { href } from '@/lib/paths';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('solutions');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const products = (await getCollection('products')).filter((p) => d.products.includes(p.id)).sort((a, b) => a.data.order - b.data.order);
+const industries = (await getCollection('industries')).filter((i) => d.industries.includes(i.id)).sort((a, b) => a.data.order - b.data.order);
+const others = (await getCollection('solutions')).filter((s) => s.id !== entry.id).sort((a, b) => a.data.order - b.data.order);
+for (const id of [...d.products, ...d.industries]) {
+  if (![...products, ...industries].some((x) => x.id === id)) throw new Error(`solutions/${entry.id}: unknown reference "${id}"`);
+}
+---
+
+<BaseLayout title={d.title} description={d.summary}>
+  <div class:list={['domain-' + d.domain]}>
+    <PageHeader eyebrow={d.title} title={d.headline} lead={d.summary} crumbs={[{ label: 'Solutions', href: 'solutions/' }, { label: d.shortTitle, href: `solutions/${entry.id}/` }]}>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={href('contact/')} class="btn-primary">Discuss your requirements</a>
+        <a href="#offerings" class="btn-secondary">What we deliver</a>
+      </div>
+    </PageHeader>
+
+    <!-- Challenge (offset composition) -->
+    <section class="py-20 sm:py-24">
+      <div class="container-page grid gap-10 lg:grid-cols-[1fr_1fr] lg:items-start">
+        <div class="panel lg:-mr-16 lg:pr-24">
+          <p class="eyebrow">The challenge</p>
+          <h2 class="h2 mt-3 !text-2xl sm:!text-3xl">{d.challenge.title}</h2>
+          <p class="body mt-5">{d.challenge.text}</p>
+        </div>
+        <div class="relative rounded-lg border border-line bg-surface p-8 lg:mt-16">
+          <span class="inline-flex h-11 w-11 items-center justify-center rounded-md bg-[color-mix(in_oklab,var(--domain)_12%,transparent)] text-[var(--domain)]"><Icon name={d.icon} class="h-6 w-6" /></span>
+          <p class="eyebrow mt-5">Our approach</p>
+          <div class="prose mt-3 max-w-none text-muted dark:prose-invert"><Content /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Offerings -->
+    <section id="offerings" class="scroll-mt-20 border-t border-line py-20 sm:py-24">
+      <div class="container-page">
+        <SectionHeading eyebrow="What we deliver" title={`${d.shortTitle} services`} />
+        <div class="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
+          {
+            d.offerings.map((o) => (
+              <article class="flex flex-col rounded-lg border border-line bg-surface p-6">
+                <span class="text-[var(--domain)]"><Icon name={o.icon} class="h-6 w-6" /></span>
+                <h3 class="h3 mt-4">{o.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{o.text}</p>
+                {o.deliverables.length > 0 && (
+                  <ul class="mt-5 space-y-1.5 border-t border-line pt-4 text-sm text-fg">
+                    {o.deliverables.map((x) => (
+                      <li class="flex gap-2">
+                        <span class="mt-0.5 text-[var(--domain)]"><Icon name="check" class="h-4 w-4" /></span>
+                        {x}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Approach -->
+    <section class="border-t border-line bg-surface-2 py-20 sm:py-24">
+      <div class="container-page">
+        <SectionHeading eyebrow="How it works" title="A structured, transparent delivery process" />
+        <ol class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {
+            d.approach.map((a, i) => (
+              <li class="border-t-2 border-[var(--domain)] pt-5">
+                <p class="font-mono text-xs text-muted">Step {i + 1}</p>
+                <h3 class="h3 mt-2 !text-base">{a.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{a.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- Value -->
+    <section class="py-20 sm:py-24">
+      <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.6fr]">
+        <SectionHeading eyebrow="Value" title="What this is designed to deliver" />
+        <div class="grid gap-8 sm:grid-cols-3">
+          {
+            d.value.map((v) => (
+              <div>
+                <span class="block h-0.5 w-10 bg-[var(--domain)]" aria-hidden="true" />
+                <h3 class="h3 mt-4 !text-base">{v.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{v.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Related -->
+    <section class="border-t border-line py-20 sm:py-24">
+      <div class="container-page grid gap-12 lg:grid-cols-2">
+        <div>
+          <p class="eyebrow">Related products</p>
+          <ul class="mt-5 divide-y divide-line border-y border-line">
+            {products.map((p) => (
+              <li>
+                <a href={href(`products/${p.id}/`)} class="group flex items-start gap-4 py-4">
+                  <span class="mt-0.5 text-brand"><Icon name={p.data.icon} class="h-5 w-5" /></span>
+                  <span class="flex-1">
+                    <span class="flex items-center gap-2 font-semibold text-fg group-hover:text-brand">{p.data.name} <span class="tag !py-0.5 !text-[10px]">{p.data.module}</span></span>
+                    <span class="mt-0.5 block text-sm text-muted">{p.data.tagline}</span>
+                  </span>
+                  <span class="text-muted group-hover:text-brand" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <p class="eyebrow">Who we serve</p>
+          <ul class="mt-5 divide-y divide-line border-y border-line">
+            {industries.map((i) => (
+              <li>
+                <a href={href(`industries/#${i.id}`)} class="group flex items-start gap-4 py-4">
+                  <span class="mt-0.5 text-brand"><Icon name={i.data.icon} class="h-5 w-5" /></span>
+                  <span class="flex-1">
+                    <span class="block font-semibold text-fg group-hover:text-brand">{i.data.title}</span>
+                    <span class="mt-0.5 block text-sm text-muted">{i.data.summary}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    {
+      d.faq.length > 0 && (
+        <section class="border-t border-line bg-surface-2 py-20 sm:py-24">
+          <div class="container-page grid gap-10 lg:grid-cols-[1fr_2fr]">
+            <SectionHeading eyebrow="FAQ" title="Common questions" />
+            <Faq items={d.faq} />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="py-14">
+      <div class="container-page flex flex-wrap items-center gap-x-8 gap-y-3 text-sm">
+        <span class="text-muted">Other business lines:</span>
+        {others.map((o) => <a href={href(`solutions/${o.id}/`)} class="link-arrow">{o.data.title} →</a>)}
+      </div>
+    </section>
+  </div>
+  <CtaBand />
+</BaseLayout>

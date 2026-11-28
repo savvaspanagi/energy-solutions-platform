@@ -1,0 +1,114 @@
+---
+/**
+ * Signature illustration: a distribution network single-line diagram (teal, physical layer)
+ * connected through an optimisation layer to a market bid/price curve (amber, commercial layer).
+ * Designed for dark bands. Purely decorative (aria-hidden); the surrounding text carries meaning.
+ */
+---
+
+<svg viewBox="0 0 640 440" class="h-auto w-full" aria-hidden="true" role="presentation">
+  <defs>
+    <linearGradient id="g2m-link" x1="0" x2="1">
+      <stop offset="0" stop-color="#34c9b4" />
+      <stop offset="1" stop-color="#f5b43d" />
+    </linearGradient>
+    <pattern id="g2m-dots" width="16" height="16" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#ffffff" opacity="0.08"></circle>
+    </pattern>
+  </defs>
+  <rect width="640" height="440" fill="url(#g2m-dots)"></rect>
+
+  <!-- Physical layer: substation + feeders -->
+  <g font-family="IBM Plex Mono, monospace" font-size="10" fill="#8fa3bf">
+    <text x="24" y="28" letter-spacing="1.5">PHYSICAL NETWORK</text>
+    <text x="436" y="28" letter-spacing="1.5">ELECTRICITY MARKET</text>
+  </g>
+  <g stroke="#34c9b4" stroke-width="2" fill="none" stroke-linecap="round">
+    <!-- grid infeed + transformer -->
+    <path d="M70 50v40"></path>
+    <circle cx="70" cy="102" r="12"></circle>
+    <circle cx="70" cy="118" r="12"></circle>
+    <path d="M70 130v20"></path>
+    <!-- busbar -->
+    <path d="M30 150h180" stroke-width="3.5"></path>
+    <!-- feeders -->
+    <path d="M50 150v220M110 150v220M170 150v220"></path>
+    <path d="M50 230h28M50 310h28M110 200h28M110 280h28M110 350h28M170 240h28M170 320h28"></path>
+  </g>
+  <!-- DER symbols on feeders -->
+  <g fill="#0b1b33" stroke="#34c9b4" stroke-width="1.6">
+    <rect x="78" y="221" width="22" height="18" rx="2"></rect>
+    <rect x="78" y="301" width="22" height="18" rx="2"></rect>
+    <rect x="138" y="191" width="22" height="18" rx="2"></rect>
+    <rect x="138" y="271" width="22" height="18" rx="2"></rect>
+    <rect x="138" y="341" width="22" height="18" rx="2"></rect>
+    <rect x="198" y="231" width="22" height="18" rx="2"></rect>
+    <rect x="198" y="311" width="22" height="18" rx="2"></rect>
+  </g>
+  <g stroke="#34c9b4" stroke-width="1.4" fill="none" stroke-linecap="round">
+    <!-- PV -->
+    <path d="M82 235l4-10h10l-4 10z"></path>
+    <path d="M142 205l4-10h10l-4 10z"></path>
+    <path d="M202 245l4-10h10l-4 10z"></path>
+    <!-- battery -->
+    <path d="M83 306h12v8H83zM95 309h2"></path>
+    <path d="M143 276h12v8h-12zM155 279h2"></path>
+    <!-- EV / load -->
+    <path d="M145 346h8l2 4v4h-12v-4z"></path>
+    <path d="M205 316h8M209 312v12"></path>
+  </g>
+  <!-- loading indicators -->
+  <g>
+    <rect x="44" y="384" width="12" height="4" rx="2" fill="#34c9b4"></rect>
+    <rect x="104" y="384" width="12" height="4" rx="2" fill="#f5b43d"></rect>
+    <rect x="164" y="384" width="12" height="4" rx="2" fill="#34c9b4"></rect>
+    <text x="24" y="412" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#8fa3bf">feeder loading · voltage · hosting capacity</text>
+  </g>
+
+  <!-- Optimisation layer -->
+  <g>
+    <path class="g2m-flow" d="M232 240 C 270 240, 270 210, 300 210" stroke="url(#g2m-link)" stroke-width="2" fill="none" stroke-dasharray="4 6"></path>
+    <path class="g2m-flow" d="M372 210 C 400 210, 404 240, 430 240" stroke="url(#g2m-link)" stroke-width="2" fill="none" stroke-dasharray="4 6"></path>
+    <rect x="300" y="150" width="72" height="120" rx="8" fill="#0f2442" stroke="url(#g2m-link)" stroke-width="1.6"></rect>
+    <g stroke="#c9d4e3" stroke-width="1.4" stroke-linecap="round">
+      <path d="M316 176h40M316 192h28M316 208h36M316 224h22M316 240h32"></path>
+    </g>
+    <text x="336" y="292" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#c9d4e3" letter-spacing="1">OPTIMISE</text>
+    <text x="336" y="306" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#8fa3bf">models · data · AI</text>
+  </g>
+
+  <!-- Commercial layer: price curve + bid steps -->
+  <g transform="translate(436 60)">
+    <path d="M0 300V0M0 300h180" stroke="#40536f" stroke-width="1.2"></path>
+    <g stroke="#40536f" stroke-width="0.8" stroke-dasharray="2 4">
+      <path d="M0 225h180M0 150h180M0 75h180"></path>
+    </g>
+    <!-- price profile -->
+    <path d="M0 150 h15 v-10 h15 v20 h15 v40 h15 v55 h15 v15 h15 v-30 h15 v-70 h15 v-60 h15 v-30 h15 v20 h15 v25 h15" fill="none" stroke="#f5b43d" stroke-width="2.4" stroke-linejoin="round"></path>
+    <!-- bid quantities -->
+    <g fill="#f5b43d" opacity="0.22">
+      <rect x="62" y="270" width="12" height="30"></rect>
+      <rect x="77" y="262" width="12" height="38"></rect>
+      <rect x="92" y="276" width="12" height="24"></rect>
+      <rect x="137" y="250" width="12" height="50"></rect>
+      <rect x="152" y="244" width="12" height="56"></rect>
+    </g>
+    <text x="0" y="322" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#8fa3bf">price · bids · schedules · settlement</text>
+  </g>
+</svg>
+
+<style>
+  .g2m-flow {
+    animation: g2m-dash 2.4s linear infinite;
+  }
+  @keyframes g2m-dash {
+    to {
+      stroke-dashoffset: -20;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .g2m-flow {
+      animation: none;
+    }
+  }
+</style>

@@ -29,13 +29,14 @@ data/cyprus-dam/ (production source)  ─┐
 ```
 src/
   config/        site.ts (brand) · deployment.ts (URL/base) · navigation.ts · applications.ts · market.ts
-  content/       timeline/ founders/ expertise/ projects/  (Markdown + frontmatter)
+  content/       solutions/ products/ industries/ timeline/ founders/ projects/  (Markdown + frontmatter)
   content.config.ts  collection schemas
   i18n/ui.ts     UI strings (English; structure ready for more locales)
   layouts/       BaseLayout (head/SEO/theme/header/footer), MarketLayout (secondary nav, disclaimer)
-  components/    layout/ brand/ ui/ about/ expertise/ timeline/ charts/ market/ (Preact dashboards)
+  components/    layout/ (header mega-menu, footer) brand/ ui/ visual/ (hero illustration, mockups, module tabs) about/ timeline/ charts/ market/ (Preact dashboards)
   lib/
     paths.ts     base-path aware href()/dataUrl()
+    menus.ts     builds navigation menus from content collections
     format.ts    Intl formatting in Europe/Nicosia
     time/intervals.ts   DST-aware delivery-day intervals
     market/      schemas · hash · versioning · eligibility · live · metrics · csv · client · build-data · public-types
@@ -51,11 +52,14 @@ docs/            documentation + schemas/v1 JSON Schemas
 
 | Route | Page |
 |---|---|
-| `/` | Home: hero, mission/vision, expertise, featured projects, latest forecast, milestones, platform links, contact |
-| `/about/` | Story, mission, vision, values, founders |
-| `/expertise/`, `/expertise/<id>/` | Capabilities (active vs planned) and detail pages |
-| `/timeline/` | Filterable timeline |
-| `/contact/` | Contact information (no form, no tracking) |
+| `/` | Home: positioning, challenge, grid-to-market differentiator, business lines, platform modules, industries, engagement models, market insights, principles, milestones |
+| `/solutions/`, `/solutions/<id>/` | Business lines overview and detail pages (challenge, offerings, approach, value, related products, FAQ) |
+| `/products/`, `/products/<id>/` | Grid-to-Market Platform overview and module pages (capabilities, workflow, integrations, value, FAQ) |
+| `/industries/` | Customer segments with challenges and relevant solutions/products (anchors `#<id>`) |
+| `/about/` | Company story, mission, vision, values, founders, research & innovation |
+| `/timeline/` | Milestones (filterable) |
+| `/contact/` | Enquiry topics and contact details (no form, no tracking) |
+| `/expertise/*` | Redirects from the first site version (configured in `astro.config.mjs`) |
 | `/cyprus-market/` | Platform landing page |
 | `/cyprus-market/overview/` | Market overview dashboard |
 | `/cyprus-market/forecast/` | Day-ahead forecast dashboard (`?id=<forecast_id>` deep links) |
@@ -87,13 +91,18 @@ Planned entries may use `target: "Q2 2027"` instead of a date. The latest three 
 ### Update founder profiles
 Edit `src/content/founders/<name>.md`. Fill in `position`, `expertise`, `linkedin`, `website`, `email` and `photo` (a file under `public/images/founders/`), and write the biography as the Markdown body. Remove each completed item from `pending:`. Fields listed in `pending` are shown as visible placeholders.
 
-### Add or edit expertise areas and projects
-Edit `src/content/expertise/*.md` (status `established | active | research-interest | planned`) or `src/content/projects/*.md`. Set `detailPage: false` to suppress an expertise detail page.
+### Edit business lines, products and industries
+- **Business lines:** `src/content/solutions/<id>.md` — headline, summary, challenge, offerings (with deliverables), approach, value, related `industries`/`products` (by id), FAQ. The Markdown body is the "Our approach" text.
+- **Products (platform modules):** `src/content/products/<id>.md` — name, module (Plan/Operate/…), tagline, summary, challenge, capabilities, workflow, integrations, deployment, value, related modules, optional `demo` link, FAQ. `mockup` selects the illustrative interface (`grid | ops | flex | market | forecast`, drawn in `src/components/visual/Mockup.astro`).
+- **Industries:** `src/content/industries/<id>.md` — challenges, how we help, related solutions/products.
+- Icons are chosen by name from the set in `src/content.config.ts` (`iconNames`) and drawn in `src/components/ui/Icon.astro`.
+- Navigation menus, footer columns and cross-links are generated from these collections. Unknown cross-references fail the build.
+- Write capabilities and value as intended outcomes ("designed to…"). Never add customer names, logos, testimonials, case studies or performance figures that do not exist.
 
 ### Add a new application
 1. Add an entry to `src/config/applications.ts` (id, href, sections).
 2. Create pages under `src/pages/<app>/`. You can reuse `MarketLayout` as a template for a section layout.
-3. Add the application to `mainNav`/`footerNav` in `src/config/navigation.ts`.
+3. Add the application to `mainNav` in `src/config/navigation.ts` and a menu in `src/lib/menus.ts`.
 4. For data-driven apps, add a contract under `docs/`, schemas in `src/lib/<app>/`, and a preparation step.
 
 ### Add a new forecasting model

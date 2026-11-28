@@ -1,0 +1,145 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Mockup from '@/components/visual/Mockup.astro';
+import Faq from '@/components/ui/Faq.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { href } from '@/lib/paths';
+import { site } from '@/config/site';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('products');
+  return entries.map((entry) => ({ params: { id: entry.id }, props: { entry } }));
+}
+const { entry } = Astro.props;
+const d = entry.data;
+const all = await getCollection('products');
+const related = all.filter((p) => d.related.includes(p.id)).sort((a, b) => a.data.order - b.data.order);
+const industries = (await getCollection('industries')).filter((i) => d.industries.includes(i.id)).sort((a, b) => a.data.order - b.data.order);
+for (const id of [...d.related, ...d.industries]) {
+  if (![...related, ...industries].some((x) => x.id === id)) throw new Error(`products/${entry.id}: unknown reference "${id}"`);
+}
+---
+
+<BaseLayout title={d.name} description={d.summary}>
+  <div class:list={['domain-' + d.domain]}>
+    <PageHeader eyebrow={`${site.platformName} · ${d.module}`} title={d.name} lead={d.tagline} crumbs={[{ label: 'Products', href: 'products/' }, { label: d.name, href: `products/${entry.id}/` }]}>
+      <p class="body mt-4 max-w-2xl">{d.summary}</p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href={href('contact/')} class="btn-primary">Request a walkthrough</a>
+        {d.demo && <a href={href(d.demo.href)} class="btn-secondary">{d.demo.label}</a>}
+      </div>
+      <Mockup slot="visual" type={d.mockup} />
+    </PageHeader>
+
+    <section class="py-20 sm:py-24">
+      <div class="container-page grid gap-10 lg:grid-cols-[1fr_1.4fr]">
+        <div>
+          <p class="eyebrow">The challenge</p>
+          <h2 class="h2 mt-3 !text-2xl sm:!text-3xl">Why {d.name.replace(`${site.shortName} `, '')}</h2>
+        </div>
+        <p class="lead">{d.challenge}</p>
+      </div>
+    </section>
+
+    <section class="border-t border-line bg-surface-2 py-20 sm:py-24">
+      <div class="container-page">
+        <SectionHeading eyebrow="Capabilities" title="Key capabilities" />
+        <div class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {
+            d.capabilities.map((c) => (
+              <article class="rounded-lg border border-line bg-surface p-6">
+                <span class="inline-flex h-10 w-10 items-center justify-center rounded-md bg-[color-mix(in_oklab,var(--domain)_12%,transparent)] text-[var(--domain)]"><Icon name={c.icon} class="h-5 w-5" /></span>
+                <h3 class="h3 mt-4 !text-base">{c.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{c.text}</p>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="py-20 sm:py-24">
+      <div class="container-page">
+        <SectionHeading eyebrow="How it works" title="From data to decision" />
+        <ol class="mt-12 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+          {
+            d.workflow.map((w, i) => (
+              <li class="relative rounded-lg border border-line p-6">
+                <span class="inline-flex h-8 w-8 items-center justify-center rounded-full bg-ink font-mono text-xs text-on-ink">{i + 1}</span>
+                <h3 class="h3 mt-4 !text-base">{w.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">{w.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <section class="border-t border-line py-20 sm:py-24">
+      <div class="container-page grid gap-10 lg:grid-cols-3">
+        <div>
+          <p class="eyebrow">Integrations</p>
+          <ul class="mt-5 flex flex-wrap gap-2">{d.integrations.map((x) => <li class="rounded-md border border-line px-3 py-1.5 text-sm text-fg">{x}</li>)}</ul>
+        </div>
+        <div>
+          <p class="eyebrow">Deployment</p>
+          <ul class="mt-5 space-y-2">{d.deployment.map((x) => <li class="flex gap-2 text-sm text-fg"><span class="mt-0.5 text-brand"><Icon name="check" class="h-4 w-4" /></span>{x}</li>)}</ul>
+        </div>
+        <div>
+          <p class="eyebrow">Designed for</p>
+          <ul class="mt-5 space-y-2">{industries.map((i) => <li><a href={href(`industries/#${i.id}`)} class="text-sm text-fg hover:text-brand">{i.data.title}</a></li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="band-dark py-20 sm:py-24">
+      <div class="container-page grid gap-10 lg:grid-cols-[1fr_1.8fr]">
+        <SectionHeading eyebrow="Value" title="Designed to deliver" dark />
+        <div class="grid gap-8 sm:grid-cols-3">
+          {
+            d.value.map((v) => (
+              <div>
+                <span class="block h-0.5 w-10 bg-[var(--brand-grid-dark)]" aria-hidden="true" />
+                <h3 class="mt-4 text-base font-semibold text-white">{v.title}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-white/70">{v.text}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    {
+      d.faq.length > 0 && (
+        <section class="py-20 sm:py-24">
+          <div class="container-page grid gap-10 lg:grid-cols-[1fr_2fr]">
+            <SectionHeading eyebrow="FAQ" title="Common questions" />
+            <Faq items={d.faq} />
+          </div>
+        </section>
+      )
+    }
+
+    <section class="border-t border-line bg-surface-2 py-16">
+      <div class="container-page">
+        <p class="eyebrow">Works together with</p>
+        <div class="mt-6 grid gap-4 md:grid-cols-3">
+          {
+            related.map((p) => (
+              <a href={href(`products/${p.id}/`)} class="group rounded-lg border border-line bg-surface p-5 hover:border-fg">
+                <p class="tag">{p.data.module}</p>
+                <p class="mt-3 font-semibold text-fg group-hover:text-brand">{p.data.name}</p>
+                <p class="mt-1 text-sm text-muted">{p.data.menuDescription}</p>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+  <CtaBand title={`Interested in ${d.name}?`} text="We can walk you through the module, discuss your data and integration landscape and scope a focused pilot." primary={{ label: 'Request a walkthrough', href: 'contact/' }} />
+</BaseLayout>

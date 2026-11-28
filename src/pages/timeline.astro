@@ -8,8 +8,8 @@ import { sortTimeline } from '@/lib/timeline';
 const entries = sortTimeline(await getCollection('timeline'));
 ---
 
-<BaseLayout title="Timeline" description="Milestones in the development of the initiative and its energy analytics platform.">
-  <PageHeader eyebrow="Timeline" title="Our journey" lead="Milestones of the initiative, its website, forecasting platform, research and projects. Planned milestones are clearly marked." />
+<BaseLayout title="Milestones" description="Milestones in the development of SAPEL Energy Solutions and its platform.">
+  <PageHeader eyebrow="Milestones" title="Building SAPEL Energy Solutions" lead="Key milestones in the development of the company, its platform and its research. Planned milestones are clearly marked." crumbs={[{ label: 'About us', href: 'about/' }, { label: 'Milestones', href: 'timeline/' }]} />
   <div class="container-page max-w-4xl py-12">
     <TimelineList entries={entries} filterable />
   </div>

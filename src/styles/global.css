@@ -6,19 +6,26 @@
 
 /*
  * Design tokens. Brand colours and fonts come from src/config/site.ts and are injected as
- * --brand-* / --font-brand-* variables by BaseLayout. Surface/text tokens are defined here.
+ * --brand-* / --font-brand-* variables by BaseLayout. The identity pairs a deep navy base
+ * with two domain colours: teal (--grid, physical networks) and amber (--market, commerce).
  */
 @theme inline {
   --color-brand: var(--brand-primary);
   --color-brand-strong: var(--brand-primary-strong);
-  --color-accent: var(--brand-accent);
-  --color-energy: var(--brand-energy);
+  --color-navy: var(--brand-navy);
+  --color-grid: var(--brand-grid);
+  --color-market: var(--brand-market);
+  /* Back-compat aliases used by the market dashboards */
+  --color-accent: var(--brand-grid);
+  --color-energy: var(--brand-market);
   --color-bg: var(--bg);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
   --font-sans: var(--font-brand-sans);
   --font-mono: var(--font-brand-mono);
 }
@@ -27,10 +34,13 @@
   color-scheme: light;
   --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f5f7fb;
-  --fg: #0f172a;
-  --muted: #526077;
-  --line: #e3e8ef;
+  --surface-2: #f3f5f8;
+  --fg: #0b1b33;
+  --muted: #4d5b70;
+  --line: #e1e6ed;
+  /* Solid "ink" surfaces (buttons, dark bands) */
+  --ink: var(--brand-navy);
+  --on-ink: #ffffff;
   --brand-primary-strong: color-mix(in oklab, var(--brand-primary) 80%, black);
 
   /* Chart role tokens (validated reference palette; see docs/branding.md). */
@@ -53,16 +63,19 @@
   --series-8: #ec4647;
 }
 
-.dark {
+:root.dark {
   color-scheme: dark;
-  --bg: #0b1220;
-  --surface: #101a2c;
-  --surface-2: #0e1727;
-  --fg: #e6ebf3;
-  --muted: #9aa7bb;
-  --line: #1f2c42;
+  --bg: #08121f;
+  --surface: #0e1a2b;
+  --surface-2: #0b1625;
+  --fg: #e7edf5;
+  --muted: #9aa8bc;
+  --line: #1c2b40;
+  --ink: #e7edf5;
+  --on-ink: #08121f;
   --brand-primary: var(--brand-primary-dark);
-  --brand-accent: var(--brand-accent-dark);
+  --brand-grid: var(--brand-grid-dark);
+  --brand-market: var(--brand-market-dark);
   --brand-primary-strong: color-mix(in oklab, var(--brand-primary) 85%, white);
 
   --chart-actual: #efefef;
@@ -70,10 +83,10 @@
   --chart-offline: #e76624;
   --chart-interval: rgba(51, 140, 237, 0.22);
   --chart-missing: #6b7280;
-  --chart-grid: #1f2c42;
+  --chart-grid: #1c2b40;
   --chart-axis: #9c9c9c;
   --chart-text: #efefef;
-  --chart-surface: #101a2c;
+  --chart-surface: #0e1a2b;
   --series-1: #338ced;
   --series-2: #e76624;
   --series-3: #00a888;
@@ -99,7 +112,7 @@
   :focus-visible {
     outline: 2px solid var(--brand-primary);
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 2px;
   }
   ::selection {
     background: color-mix(in oklab, var(--brand-primary) 25%, transparent);
@@ -120,46 +133,67 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
   .card {
-    @apply min-w-0 rounded-2xl border border-line bg-surface p-4 sm:p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)];
+    @apply min-w-0 rounded-lg border border-line bg-surface p-4 sm:p-6;
+  }
+  .panel {
+    @apply rounded-lg bg-surface-2 p-6 sm:p-10;
   }
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.14em] text-brand;
+    @apply font-mono text-xs font-medium uppercase tracking-[0.16em] text-brand;
+  }
+  .display {
+    @apply text-4xl leading-[1.08] font-medium tracking-[-0.02em] text-fg sm:text-5xl lg:text-6xl;
   }
   .h1 {
-    @apply text-3xl font-semibold tracking-tight text-fg sm:text-4xl lg:text-5xl;
+    @apply text-3xl leading-tight font-medium tracking-[-0.015em] text-fg sm:text-4xl lg:text-5xl;
   }
   .h2 {
-    @apply text-2xl font-semibold tracking-tight text-fg sm:text-3xl;
+    @apply text-2xl leading-tight font-medium tracking-[-0.01em] text-fg sm:text-3xl lg:text-4xl;
   }
   .h3 {
-    @apply text-lg font-semibold text-fg;
+    @apply text-lg leading-snug font-semibold text-fg;
   }
   .lead {
-    @apply text-lg leading-relaxed text-muted;
+    @apply text-lg leading-relaxed text-muted sm:text-xl;
+  }
+  .body {
+    @apply text-base leading-relaxed text-muted;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2;
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-2;
   }
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors bg-brand text-white hover:bg-brand-strong dark:text-[#0b1220];
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-ink px-5 py-3 text-sm font-semibold text-on-ink transition-colors hover:bg-brand hover:text-white;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors border border-line bg-surface text-fg hover:border-brand hover:text-brand;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-line bg-surface px-5 py-3 text-sm font-semibold text-fg transition-colors hover:border-fg;
+  }
+  .btn-on-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-white px-5 py-3 text-sm font-semibold text-[#0b1b33] transition-colors hover:bg-[#dfe8ff];
+  }
+  .btn-ghost-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-white/30 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white;
   }
   .link {
     @apply font-medium text-brand underline-offset-4 hover:underline;
   }
+  .link-arrow {
+    @apply inline-flex items-center gap-1.5 text-sm font-semibold text-fg underline-offset-4 hover:text-brand;
+  }
   .badge {
     @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium;
   }
+  .tag {
+    @apply inline-flex items-center rounded-sm bg-surface-2 px-2 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-muted;
+  }
   .input {
-    @apply rounded-lg border border-line bg-surface px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none;
+    @apply rounded-md border border-line bg-surface px-3 py-2 text-sm text-fg focus:border-brand focus:outline-none;
   }
   .label {
     @apply mb-1 block text-xs font-medium text-muted;
   }
   .table-wrap {
-    @apply overflow-x-auto rounded-xl border border-line;
+    @apply overflow-x-auto rounded-lg border border-line;
   }
   .data-table {
     @apply w-full min-w-max border-collapse text-sm;
@@ -176,10 +210,27 @@
   .stat-value {
     @apply text-xl font-semibold tabular-nums tracking-tight text-fg sm:text-2xl;
   }
+  /* Dark navy band — stays dark in both colour schemes. */
+  .band-dark {
+    background: radial-gradient(120% 120% at 85% 0%, #14305a 0%, #0b1b33 45%, #08121f 100%);
+    color: #e7edf5;
+  }
+  .band-dark .eyebrow {
+    color: #8fb0ff;
+  }
   .grid-bg {
     background-image:
-      linear-gradient(to right, color-mix(in oklab, var(--line) 60%, transparent) 1px, transparent 1px),
-      linear-gradient(to bottom, color-mix(in oklab, var(--line) 60%, transparent) 1px, transparent 1px);
-    background-size: 48px 48px;
+      linear-gradient(to right, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--line) 70%, transparent) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .domain-grid {
+    --domain: var(--brand-grid);
+  }
+  .domain-market {
+    --domain: var(--brand-market);
+  }
+  .domain-digital {
+    --domain: var(--brand-primary);
   }
 }

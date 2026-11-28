@@ -21,7 +21,19 @@ export default defineConfig({
     defaultLocale: 'en',
     routing: { prefixDefaultLocale: false },
   },
-  integrations: [preact(), sitemap()],
+  // Retired URLs from the first version of the site (kept so existing links keep working).
+  // Destinations are prefixed with the base path (Astro does not add it to redirect targets).
+  redirects: Object.fromEntries(Object.entries({
+    '/expertise': '/solutions/',
+    '/expertise/energy-forecasting': '/products/forecast/',
+    '/expertise/electricity-markets': '/solutions/market-participation/',
+    '/expertise/power-systems': '/solutions/engineering-consulting/',
+    '/expertise/renewable-integration': '/solutions/engineering-consulting/',
+    '/expertise/energy-storage': '/industries/#storage',
+    '/expertise/energy-optimisation': '/solutions/market-participation/',
+    '/expertise/smart-grids-flexibility': '/products/flexhub/',
+  }).map(([from, to]) => [from, `${deployment.basePath}${to.replace(/^\//, '')}`])),
+  integrations: [preact(), sitemap({ filter: (page) => !page.includes('/expertise') })],
   vite: {
     plugins: [tailwindcss()],
     // Plotly is lazily imported only on chart pages; its bundle is intentionally large.

@@ -1,0 +1,121 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import Mockup from '@/components/visual/Mockup.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { href } from '@/lib/paths';
+import { site } from '@/config/site';
+
+const products = (await getCollection('products')).sort((a, b) => a.data.order - b.data.order);
+const byId = (id: string) => products.find((p) => p.id === id)!;
+const foundations = [
+  { icon: 'database', title: 'Shared data model', text: 'Network topology, assets, measurements, forecasts and market positions in one consistent model.' },
+  { icon: 'network', title: 'Open standards', text: 'Network exchange designed around IEC CIM (61970/61968); documented REST APIs for every module.' },
+  { icon: 'shield', title: 'Security & governance', text: 'Role-based access, single sign-on, audit trails and data lineage across all modules.' },
+  { icon: 'layers', title: 'Flexible deployment', text: 'Managed cloud service or deployment in your own infrastructure, module by module.' },
+] as const;
+---
+
+<BaseLayout title="Products" description={`${site.platformName}: network planning, grid operation, DER aggregation, market optimisation and forecasting on one data foundation.`}>
+  <PageHeader dark eyebrow="Products" title={site.platformName} lead="Five software modules on one data foundation — connecting how networks are planned and operated with how energy is aggregated, traded and forecast." crumbs={[{ label: 'Products', href: 'products/' }]}>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={href('contact/')} class="btn-on-dark">Request a walkthrough</a>
+      <a href="#modules" class="btn-ghost-dark">View modules</a>
+    </div>
+  </PageHeader>
+
+  <!-- Architecture -->
+  <section class="py-20 sm:py-24">
+    <div class="container-page">
+      <SectionHeading eyebrow="Architecture" title="From the network model to the market position" lead="Grid modules describe what the network can physically accommodate. Market modules decide how assets create value. Forecasting feeds both." />
+      <div class="mt-12 grid gap-4 lg:grid-cols-2">
+        <div class="rounded-lg border border-line p-5">
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-grid">Grid domain</p>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {['gridscope', 'gridops'].map((id) => (
+              <a href={href(`products/${id}/`)} class="rounded-md border-l-4 border-grid bg-surface-2 p-4 hover:bg-[color-mix(in_oklab,var(--brand-grid)_8%,var(--surface-2))]">
+                <p class="tag">{byId(id).data.module}</p>
+                <p class="mt-2 font-semibold text-fg">{byId(id).data.name}</p>
+                <p class="mt-1 text-xs text-muted">{byId(id).data.menuDescription}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="rounded-lg border border-line p-5">
+          <p class="font-mono text-xs uppercase tracking-[0.14em] text-market">Market domain</p>
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            {['flexhub', 'marketdesk'].map((id) => (
+              <a href={href(`products/${id}/`)} class="rounded-md border-l-4 border-market bg-surface-2 p-4 hover:bg-[color-mix(in_oklab,var(--brand-market)_8%,var(--surface-2))]">
+                <p class="tag">{byId(id).data.module}</p>
+                <p class="mt-2 font-semibold text-fg">{byId(id).data.name}</p>
+                <p class="mt-1 text-xs text-muted">{byId(id).data.menuDescription}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+        <a href={href('products/forecast/')} class="rounded-lg border-l-4 border-brand bg-surface-2 p-5 hover:bg-[color-mix(in_oklab,var(--brand-primary)_8%,var(--surface-2))] lg:col-span-2">
+          <div class="flex flex-wrap items-center gap-3">
+            <p class="tag">{byId('forecast').data.module}</p>
+            <p class="font-semibold text-fg">{byId('forecast').data.name}</p>
+            <p class="text-sm text-muted">— {byId('forecast').data.menuDescription} Shared by every module.</p>
+          </div>
+        </a>
+        <div class="rounded-lg bg-ink p-5 text-on-ink lg:col-span-2">
+          <p class="font-mono text-xs uppercase tracking-[0.14em] opacity-70">Platform foundation</p>
+          <p class="mt-2 text-sm opacity-90">Shared data model · network & asset registry · time-series store · APIs · identity & access · audit</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Modules -->
+  <div id="modules" class="scroll-mt-16">
+    {
+      products.map((p, i) => (
+        <section class:list={['border-t border-line py-20 sm:py-24', i % 2 === 0 && 'bg-surface-2']}>
+          <div class:list={['container-page grid items-center gap-12 lg:grid-cols-2', i % 2 === 1 && 'lg:[&>*:first-child]:order-2']}>
+            <div>
+              <p class="tag">{p.data.module}</p>
+              <h2 class="h2 mt-4">{p.data.name}</h2>
+              <p class="lead mt-3 !text-lg">{p.data.tagline}</p>
+              <p class="body mt-4">{p.data.summary}</p>
+              <ul class="mt-6 grid gap-2 sm:grid-cols-2">
+                {p.data.capabilities.map((c) => (
+                  <li class="flex gap-2 text-sm text-fg">
+                    <span class="mt-0.5 text-brand"><Icon name="check" class="h-4 w-4" /></span>
+                    {c.title}
+                  </li>
+                ))}
+              </ul>
+              <a href={href(`products/${p.id}/`)} class="btn-primary mt-8">Explore {p.data.name}</a>
+            </div>
+            <Mockup type={p.data.mockup} />
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <!-- Foundations -->
+  <section class="border-t border-line py-20 sm:py-24">
+    <div class="container-page">
+      <SectionHeading eyebrow="Platform foundations" title="Engineered for utility-grade requirements" />
+      <div class="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          foundations.map((f) => (
+            <div>
+              <span class="text-brand"><Icon name={f.icon} class="h-6 w-6" /></span>
+              <h3 class="h3 mt-4 !text-base">{f.title}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-muted">{f.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <CtaBand title="See how the platform fits your systems." text="We can walk you through the modules, discuss your data landscape and propose a focused pilot." primary={{ label: 'Request a walkthrough', href: 'contact/' }} />
+</BaseLayout>

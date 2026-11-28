@@ -85,7 +85,7 @@ export const officialSources = [
 /** Statement shown wherever forecasts appear. */
 export const disclaimers = {
   independence:
-    'This platform is an independent initiative. It is not an official service of the Transmission System Operator Cyprus (TSOC), the Cyprus Energy Regulatory Authority (CERA) or any market participant.',
+    'This platform is operated independently by SAPEL Energy Solutions. It is not an official service of the Transmission System Operator Cyprus (TSOC), the Cyprus Energy Regulatory Authority (CERA) or any market participant.',
   informational:
     'Forecasts are provided for information and research purposes only. They do not constitute financial, trading or investment advice and do not guarantee market outcomes.',
   demo:

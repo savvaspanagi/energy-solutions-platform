@@ -1,0 +1,72 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHeader from '@/components/ui/PageHeader.astro';
+import SectionHeading from '@/components/ui/SectionHeading.astro';
+import Icon from '@/components/ui/Icon.astro';
+import CtaBand from '@/components/ui/CtaBand.astro';
+import { href } from '@/lib/paths';
+import { site } from '@/config/site';
+
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+const industries = (await getCollection('industries')).sort((a, b) => a.data.order - b.data.order);
+const industryName = (id: string) => industries.find((i) => i.id === id)?.data.shortTitle ?? id;
+---
+
+<BaseLayout title="Solutions" description="Engineering & consulting, market participation & aggregation, and digital grid & market software from SAPEL Energy Solutions.">
+  <PageHeader eyebrow="Solutions" title="Integrated solutions across the grid and the market." lead={`${site.differentiator} Our three business lines can be engaged individually or combined into one programme.`} crumbs={[{ label: 'Solutions', href: 'solutions/' }]} />
+
+  {
+    solutions.map((s, idx) => (
+      <section id={s.id} class:list={['domain-' + s.data.domain, 'scroll-mt-20 py-20 sm:py-24', idx % 2 === 1 && 'border-y border-line bg-surface-2']}>
+        <div class="container-page grid gap-12 lg:grid-cols-[1fr_1.3fr]">
+          <div>
+            <span class="inline-flex h-12 w-12 items-center justify-center rounded-md bg-[color-mix(in_oklab,var(--domain)_12%,transparent)] text-[var(--domain)]">
+              <Icon name={s.data.icon} class="h-6 w-6" />
+            </span>
+            <p class="eyebrow mt-6">0{idx + 1} · Business line</p>
+            <h2 class="h2 mt-3">{s.data.title}</h2>
+            <p class="lead mt-4">{s.data.summary}</p>
+            <div class="mt-6 flex flex-wrap gap-2">
+              {s.data.industries.map((i) => (
+                <a href={href(`industries/#${i}`)} class="tag hover:text-fg">{industryName(i)}</a>
+              ))}
+            </div>
+            <a href={href(`solutions/${s.id}/`)} class="btn-primary mt-8">Explore {s.data.shortTitle}</a>
+          </div>
+          <ul class="grid gap-px self-start overflow-hidden rounded-lg border border-line bg-line sm:grid-cols-2">
+            {s.data.offerings.map((o) => (
+              <li class="bg-surface p-5">
+                <span class="text-[var(--domain)]"><Icon name={o.icon} class="h-5 w-5" /></span>
+                <h3 class="mt-3 text-sm font-semibold text-fg">{o.title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-muted">{o.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    ))
+  }
+
+  <section class="py-20 sm:py-24">
+    <div class="container-page">
+      <SectionHeading eyebrow="Combined delivery" title="How the business lines work together" align="center" />
+      <ol class="mx-auto mt-12 grid max-w-5xl gap-6 md:grid-cols-3">
+        <li class="card">
+          <p class="font-mono text-xs text-grid">Study → Tool</p>
+          <p class="mt-3 text-sm leading-relaxed text-muted">A hosting-capacity study becomes an automated assessment in GridScope, so the analysis can be repeated for every new connection request.</p>
+        </li>
+        <li class="card">
+          <p class="font-mono text-xs text-brand">Tool → Service</p>
+          <p class="mt-3 text-sm leading-relaxed text-muted">Forecasting and optimisation modules power managed bidding and storage-optimisation services for clients without their own trading desk.</p>
+        </li>
+        <li class="card">
+          <p class="font-mono text-xs text-market">Service → Insight</p>
+          <p class="mt-3 text-sm leading-relaxed text-muted">Operating in the market keeps our engineering advice grounded in how prices, rules and assets actually behave.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <CtaBand />
+</BaseLayout>
